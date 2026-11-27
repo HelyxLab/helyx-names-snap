@@ -1,0 +1,27 @@
+{
+  "name": "helyx-names-snap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local MetaMask Flask compatibility prototype for Helyx Names.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HelyxLab/helyx-names-snap.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "mm-snap build",
+    "validate:manifest": "mm-snap manifest",
+    "check:ses": "mm-snap eval",
+    "test": "tsc --noEmit false --module NodeNext --moduleResolution NodeNext --rewriteRelativeImportExtensions --outDir dist/test && node tests/prototype.test.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "@metamask/snaps-cli": "8.4.1",
+    "@metamask/snaps-sdk": "13.0.0",
+    "typescript": "5.9.3"
+  }
+}

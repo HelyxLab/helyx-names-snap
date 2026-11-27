@@ -2,9 +2,11 @@
 
 **Status: Planned.** Record the commit, toolchain, browser and extension versions, date, cases and outcomes when tests run. Use public or synthetic inputs and exclude sensitive lookup data from artifacts.
 
-## Flask gate before resolver implementation
+## M8.3 completion and M8.4 follow-up
 
-- Use a minimal Snap in an isolated Flask test environment. Verify real send-field dispatch for both a `.gl1` name and an address on `eip155:29`. Check whether the chain and TLD filters suppress other networks or names and how the wallet displays valid and null results. Stop before signing or submitting a transaction.
+The [Flask prototype guide](FLASK_PROTOTYPE.md#m83-completion-evidence) records completed M8.3 validation. Carry native reverse dispatch, underlying transport cancellation, and orphan-block canonicality forward as open cases. During M8.4, measure production limits and test rejection and late-result handling even when a transport operation ignores cancellation.
+
+- Use a minimal Snap in an isolated Flask test environment. Verify `.gl1` send-field dispatch on `eip155:29` and record how Flask presents a null result. Confirm the chain and TLD filters. A native reverse lookup requires a wallet surface that dispatches an address request. Record that surface and extension version if one is found. Stop before signing or submitting a transaction.
 - Confirm access to both fixed HTTPS RPCs from the sandbox. Check CORS, credential omission, redirect rejection, response streaming with byte limits, cancellation and behavior when a request or body stalls. Verify a known SHA-256 fixture with `SubtleCrypto`, plus text encoding and timers in the actual runtime.
 - Use read-only RPC fixtures and probes to check that both endpoints honor EIP-1898 for `eth_getCode` and `eth_call`. Use known blocks, an unknown hash and, where controlled fixtures permit, a noncanonical hash with `requireCanonical: true`. Confirm providers do not silently read latest. Record any inability to prove canonicality handling.
 - Measure normal and slow paths against wallet and host limits. Choose and record the overall deadline, response caps, request-count bound, maximum head skew, freshness and clock-skew thresholds. Missing custom-chain dispatch, unusable sandbox primitives or unsupported pinned reads block the full resolver.

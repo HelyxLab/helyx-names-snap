@@ -1,0 +1,30 @@
+{
+  "version": "0.1.0",
+  "description": "Local compatibility diagnostics for Genesis L1 name lookup.",
+  "proposedName": "Helyx Names",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HelyxLab/helyx-names-snap.git"
+  },
+  "source": {
+    "shasum": "gjNepN8/Vj6nPzkFKcR83/rPjlmujyN1Ld4lLoDsCnc=",
+    "location": {
+      "npm": {
+        "filePath": "dist/bundle.js",
+        "packageName": "helyx-names-snap",
+        "registry": "https://registry.npmjs.org/"
+      }
+    }
+  },
+  "initialPermissions": {
+    "endowment:name-lookup": {
+      "chains": ["eip155:29"],
+      "matchers": {
+        "tlds": ["gl1"]
+      }
+    },
+    "endowment:network-access": {}
+  },
+  "platformVersion": "13.0.0",
+  "manifestVersion": "0.1"
+}

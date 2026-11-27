@@ -1,6 +1,8 @@
 # Architecture
 
-**Status: Planned.** The contract configuration below matches the pinned Helyx Names source. Live registry identity, endpoint behavior and Snap compatibility remain pending.
+**Status: Production resolver planned.** The contract configuration below matches the pinned Helyx Names source.
+
+The [local Flask prototype](FLASK_PROTOTYPE.md) exercises the sandbox with fixed fixtures and returns `null` for every lookup. Manual Brave/Flask validation confirmed forward dispatch, negative filtering, the historical RPC and runtime digest checks, abort reason propagation, and the synthetic deadline fixture. Native reverse dispatch, underlying transport cancellation, orphan-block canonicality and verification at a recent mainnet block remain open.
 
 ## Registry configuration
 
