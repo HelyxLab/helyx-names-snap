@@ -50,7 +50,41 @@ On November 27, 2026, the functional handler resolved `helyx.gl1`, `lucas.gl1`, 
 | Vicky blocked | Resolution failed closed |
 | Vicky unblocked and cached miss expired | Resolution recovered |
 
-This run verified native forward behavior and the wallet cache. Native reverse dispatch, underlying transport cancellation during a real stall, orphan-block canonicality, and provider independence remain unresolved. The supplied icon was integrated after this reported run. Its in-wallet appearance still needs a check on a fresh local installation.
+This run verified native forward behavior and the wallet cache. Native reverse dispatch, underlying transport cancellation during a real stall, orphan-block canonicality, and provider independence remain unresolved. The supplied icon was integrated after this reported run. Its in-wallet appearance was subsequently verified on a fresh local installation.
+
+## M8.4.8 functional demonstration
+
+Completed on November 27, 2026.
+
+The demonstration used the isolated Helyx Snap Dev Brave profile,
+MetaMask Flask, Snap version 0.1.0, Genesis L1 (`eip155:29`),
+and the local installer at `http://127.0.0.1:8080/`.
+
+Validated implementation checkpoint: `5e7a0a7`.
+
+| Demonstration evidence | Observed result |
+| --- | --- |
+| Snap management | Enabled, correct icon and version |
+| Permissions | Name lookup and network access |
+| `helyx.gl1` | Address resolved via Helyx Names |
+| `lucas.gl1` | Address resolved via Helyx Names |
+| `helyxlab.gl1` | Address resolved via Helyx Names |
+| `helyx-test-27112026.gl1` | No address resolution found for this name |
+
+Five screenshots were captured and retained separately.
+The displayed recipient addresses were abbreviated by the wallet.
+
+The demonstration remained read-only. No transaction was signed or submitted.
+
+The implementation checkpoint passed all 169 automated tests,
+TypeScript checking, build, manifest validation, and SES evaluation.
+
+Native reverse dispatch remains unverified in the wallet interface.
+The reverse resolver and handler are already implemented and tested.
+Transport cancellation during a real stall, orphan-block canonicality,
+and provider independence remain open.
+
+This demonstration is functional evidence, not an independent security audit.
 
 ## Test the functional handler in Flask
 
