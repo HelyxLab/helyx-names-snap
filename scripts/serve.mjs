@@ -8,6 +8,7 @@ const files = new Map([
   ['/install.js', ['../dev/install.js', 'text/javascript; charset=utf-8']],
   ['/snap.manifest.json', ['../snap.manifest.json', 'application/json; charset=utf-8']],
   ['/dist/bundle.js', ['../dist/bundle.js', 'text/javascript; charset=utf-8']],
+  ['/images/helyx-names-icon.svg', ['../images/helyx-names-icon.svg', 'image/svg+xml']],
 ]);
 
 const server = createServer(async (request, response) => {
@@ -27,7 +28,7 @@ const server = createServer(async (request, response) => {
       'Cache-Control': 'no-store',
       'Content-Security-Policy': "default-src 'none'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'",
     };
-    if (path === '/snap.manifest.json' || path === '/dist/bundle.js') {
+    if (path === '/snap.manifest.json' || path === '/dist/bundle.js' || path === '/images/helyx-names-icon.svg') {
       headers['Access-Control-Allow-Origin'] = '*';
     }
     response.writeHead(200, headers).end(body);

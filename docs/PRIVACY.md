@@ -1,13 +1,13 @@
 # Privacy
 
-**Status: Planned behavior for the initial Snap.**
+**Status: M8.4.6 handler data flow.** The functional `onNameLookup` handler uses the verified resolvers.
 
-The [local Flask prototype](FLASK_PROTOTYPE.md) sends fixed diagnostic fixtures only. It logs the lookup direction and acceptance status, with no names or addresses from MetaMask in its logs or RPC requests.
+The separate compatibility tests use fixed historical fixtures and block queries. Live wallet lookups do not run those probes. The functional Snap emits no lookup or error logs.
 
-MetaMask passes a chain ID and either a domain or an address to `onNameLookup`. After local validation, the Snap plans to send read-only JSON-RPC requests directly to both [configured Genesis L1 RPCs](ARCHITECTURE.md#registry-configuration). A forward lookup sends the label encoded in calldata. A reverse lookup sends the queried address and may then send the returned label to verify its forward mapping. Both endpoints also receive registry and block queries. ABI encoding leaves the lookup values readable by the endpoint.
+When invoked, the verified resolvers send read-only JSON-RPC requests directly to both [configured Genesis L1 RPCs](ARCHITECTURE.md#registry-configuration). They send chain, block, and registry runtime queries before sending lookup calldata. After both runtime checks pass, a forward lookup sends the bare label to both providers. A reverse lookup sends the queried address to both providers. If they agree on a nonempty primary name, a follow-up call sends that name's bare label to both providers to verify that it resolves back to the queried address at the same block. Two empty reverse responses produce no label request. The providers can read the address or label from ABI calldata and correlate the calls with the selected block and request timing. A failed later check can prevent a result after lookup data has already been sent.
 
 HTTPS protects requests in transit. Each RPC service and its infrastructure can see the lookup, source IP or proxy address, timing and request metadata. Operators can log or correlate this data, including across queries. Their retention, sharing practices and operational independence are unverified. Requiring agreement sends the lookup to both operators.
 
-The Snap will keep verification data in memory for the invocation only, omit credentials and reject redirects. The initial version excludes persistent recipient caching, application telemetry and lookup logging. It will avoid forwarding wallet accounts, dapp origins or transaction context as separate fields. An address supplied for reverse resolution is itself lookup data and may be a wallet address.
+The resolvers keep verification data in memory for the invocation, omit credentials, and reject redirects. They emit no lookup logs or application telemetry and keep no persistent recipient cache. Requests carry no separate wallet account list, dapp origin, or transaction context. The queried address itself may be a wallet address.
 
-This document covers the planned Snap. MetaMask, the browser, the existing Helyx Names website and RPC operators handle their own data.
+MetaMask manages its own data. The inspected Flask release keeps completed forward results in a wallet-side in-memory cache and passes the entered domain to the extension's own logger. The Snap has no control over that cache or logger. [Flask source](https://github.com/MetaMask/metamask-extension/blob/v13.59.0-flask.0/ui/ducks/domains.js#L218-L254) · [Cache and freshness](ARCHITECTURE.md#metamask-forward-cache-and-recipient-freshness)

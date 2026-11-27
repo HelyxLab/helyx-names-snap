@@ -1,21 +1,19 @@
-const endpoints = [
-  ['firsttensor', 'https://evm.genesisl1.firsttensor.com'],
-  ['vicky', 'https://evm.vicky.gl1infra.online'],
-] as const;
+import { BlockVerificationFailure, selectCommonBlock } from './common-block.ts';
+import { DeadlineExceeded, runWithinBudget } from './execution-budget.ts';
+import type { ExecutionBudget } from './execution-budget.ts';
+import { registryAddress, RuntimeVerificationFailure, sha256Hex, verifyRegistryRuntime } from './registry-runtime.ts';
+import { createRpcClient, probeRpcAbort, RpcFailure, rpcEndpoints } from './rpc.ts';
+import type { RpcClient, RpcEndpoint } from './rpc.ts';
 
-const registry = '0x37fC8a647Ef9b366ee9c9181Ca739439c9d292DF';
 const deploymentHeight = '0xd705df';
 const deploymentHash = '0x8a8b64fc95407b3d42ffdfc48313c06e76677737038f7088062ae8858e6a0eed';
-const runtimeDigest = '627881a492bcfc5fbdaa06451ddd4850d1a0901dc39d19222ca9e3527c628f4d';
 const unknownHash = '0x' + 'a'.repeat(64);
 // Fixed reverseResolve(address(0)) fixture. Inputs from MetaMask never enter RPC payloads.
-const fixtureCall = { to: registry, data: '0x9af8b7aa' + '0'.repeat(64) };
+const fixtureCall = { to: registryAddress, data: '0x9af8b7aa' + '0'.repeat(64) };
 const emptyAbiString = '0x' + '20'.padStart(64, '0') + '0'.repeat(64);
 const overallMs = 5_000;
-const rpcBytes = 2_048;
-const largeRpcBytes = 65_536;
+const maxRegistryRequests = 24; // The separate abort probe makes one additional request.
 
-type Method = 'eth_chainId' | 'eth_getBlockByNumber' | 'eth_getCode' | 'eth_call';
 type Check = 'pass' | 'fail' | 'unsupported' | 'pending';
 type AbortCheck = 'reason-matched' | 'abort-error' | 'other-rejection' | 'fulfilled' | 'unsupported' | 'pending';
 type SandboxReport = {
@@ -24,167 +22,95 @@ type SandboxReport = {
   fetchAbort: AbortCheck;
   deadlineFixture: Check;
 };
-type RpcResponse = { result: unknown } | { rejected: true };
-type Rpc = (method: Method, params: unknown[], cap?: number) => Promise<RpcResponse>;
-type Budget = {
-  signal?: AbortSignal;
-  isActive: () => boolean;
-  assertActive: () => void;
-  onClose: (cleanup: () => void) => () => boolean;
-};
-
-class ProbeFailure extends Error {}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function blockReference(blockHash: string) {
-  return { blockHash, requireCanonical: true };
+  return { blockHash, requireCanonical: true } as const;
 }
 
-function abortError(error: unknown) {
-  return isRecord(error) && error.name === 'AbortError';
-}
-
-function cancelBody(body: { cancel: () => Promise<void> } | null) {
-  if (body) void Promise.resolve().then(() => body.cancel()).catch(() => {});
-}
-
-async function digest(bytes: Uint8Array<ArrayBuffer>) {
-  const hash = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
-async function readBody(response: Response, cap: number, budget: Budget) {
-  if (typeof response.body?.getReader !== 'function') {
-    throw new ProbeFailure('stream-unavailable');
-  }
-  const reader = response.body.getReader();
-  const cancel = () => cancelBody(reader);
-  const unregister = budget.onClose(cancel);
-  const bytes = new Uint8Array(cap);
-  let size = 0;
+// Only the historical probes intentionally send an unknown block hash.
+async function rejectsUnknownBlock(work: Promise<unknown>) {
   try {
-    for (;;) {
-      budget.assertActive();
-      const { done, value } = await reader.read();
-      budget.assertActive();
-      if (done) break;
-      if (value.byteLength > cap - size) throw new ProbeFailure('body-limit');
-      bytes.set(value, size);
-      size += value.byteLength;
-    }
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, size));
-  } finally {
-    if (unregister()) cancel();
-  }
-}
-
-async function fetchRpc(endpoint: string, method: Method, params: unknown[], signal?: AbortSignal) {
-  const options: RequestInit = {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'omit',
-    redirect: 'error',
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-  };
-  if (signal) options.signal = signal;
-  return fetch(endpoint, options);
-}
-
-async function readRpc(endpoint: string, method: Method, params: unknown[], cap: number, budget: Budget): Promise<RpcResponse> {
-  budget.assertActive();
-  let response: Response;
-  try {
-    response = await fetchRpc(endpoint, method, params, budget.signal);
-  } catch {
-    throw new ProbeFailure('fetch-failed');
-  }
-  try {
-    budget.assertActive();
-    if (!response.ok || response.redirected) throw new ProbeFailure('http-failed');
+    await work;
+    return 'fail';
   } catch (error) {
-    cancelBody(response.body);
+    if (error instanceof RpcFailure && error.code === 'rpc-rejected') return 'pass';
     throw error;
   }
-  let payload: unknown;
-  try {
-    payload = JSON.parse(await readBody(response, cap, budget));
-  } catch (error) {
-    if (error instanceof ProbeFailure) throw error;
-    throw new ProbeFailure('body-or-json-failed');
-  }
-  budget.assertActive();
-  if (!isRecord(payload) || payload.jsonrpc !== '2.0' || payload.id !== 1) {
-    throw new ProbeFailure('invalid-envelope');
-  }
-  const result = Object.hasOwn(payload, 'result');
-  const error = Object.hasOwn(payload, 'error');
-  if (result && !error) return { result: payload.result };
-  if (!result && error && isRecord(payload.error) && Number.isSafeInteger(payload.error.code)
-    && typeof payload.error.message === 'string') return { rejected: true };
-  throw new ProbeFailure('invalid-envelope');
 }
 
-async function pinnedReads(rpc: Rpc, report: Record<string, string>, budget: Budget) {
-  const header = await rpc('eth_getBlockByNumber', [deploymentHeight, false], largeRpcBytes);
-  if (!('result' in header) || !isRecord(header.result) || header.result.number !== deploymentHeight
-    || header.result.hash !== deploymentHash || typeof header.result.parentHash !== 'string'
-    || header.result.parentHash.length !== 66 || !/^0x[0-9a-f]{64}$/u.test(header.result.parentHash)) {
+async function pinnedReads(
+  rpc: RpcClient,
+  endpoint: RpcEndpoint,
+  report: Record<string, string>,
+  budget: ExecutionBudget,
+) {
+  const header = await rpc.request(endpoint, 'eth_getBlockByNumber', [deploymentHeight, false]);
+  if (header.number !== deploymentHeight || header.hash !== deploymentHash) {
     report.deploymentHeader = 'fail';
     return;
   }
   report.deploymentHeader = 'pass';
   const deployment = blockReference(deploymentHash);
-  const parent = blockReference(header.result.parentHash);
+  const parent = blockReference(header.parentHash);
   const unknown = blockReference(unknownHash);
-  const callCase = async (key: string, ref: ReturnType<typeof blockReference>, expected?: string) => {
-    const reply = await rpc('eth_call', [fixtureCall, ref]);
-    report[key] = (expected === undefined ? 'rejected' in reply : 'result' in reply && reply.result === expected)
-      ? 'pass' : 'fail';
-  };
 
-  const code = await rpc('eth_getCode', [registry, deployment], largeRpcBytes);
-  const parentCode = await rpc('eth_getCode', [registry, parent], largeRpcBytes);
-  const unknownCode = await rpc('eth_getCode', [registry, unknown], largeRpcBytes);
-  report.parentCode = 'result' in parentCode && parentCode.result === '0x' ? 'pass' : 'fail';
-  report.unknownCode = 'rejected' in unknownCode ? 'pass' : 'fail';
-  await callCase('deploymentCall', deployment, emptyAbiString);
-  await callCase('parentCall', parent, '0x');
-  await callCase('unknownCall', unknown);
+  const code = await rpc.request(endpoint, 'eth_getCode', [registryAddress, deployment]);
+  const parentCode = await rpc.request(endpoint, 'eth_getCode', [registryAddress, parent]);
+  report.parentCode = parentCode === '0x' ? 'pass' : 'fail';
+  report.unknownCode = await rejectsUnknownBlock(rpc.request(endpoint, 'eth_getCode', [registryAddress, unknown]));
+  const deploymentCall = await rpc.request(endpoint, 'eth_call', [fixtureCall, deployment]);
+  report.deploymentCall = deploymentCall === emptyAbiString ? 'pass' : 'fail';
+  const parentCall = await rpc.request(endpoint, 'eth_call', [fixtureCall, parent]);
+  report.parentCall = parentCall === '0x' ? 'pass' : 'fail';
+  report.unknownCall = await rejectsUnknownBlock(rpc.request(endpoint, 'eth_call', [fixtureCall, unknown]));
 
-  if (!('result' in code) || typeof code.result !== 'string'
-    || !/^0x(?:[0-9a-fA-F]{2})+$/u.test(code.result) || code.result.trim() !== code.result) {
-    report.deploymentCode = 'fail';
-    return;
-  }
-  report.deploymentCode = 'pass';
+  report.deploymentCode = code === '0x' ? 'fail' : 'pass';
+  if (report.deploymentCode === 'fail') return;
   try {
-    const bytes = Uint8Array.from(code.result.slice(2).match(/../gu) ?? [], (byte) => Number.parseInt(byte, 16));
-    const fingerprint = await digest(bytes);
-    if (budget.isActive()) report.runtimeDigest = fingerprint === runtimeDigest ? 'pass' : 'fail';
-  } catch {
-    if (budget.isActive()) report.runtimeDigest = 'unsupported';
-  }
-}
-
-async function endpointProbe(endpoint: string, report: Record<string, string>, budget: Budget) {
-  const rpc: Rpc = (method, params, cap = rpcBytes) => readRpc(endpoint, method, params, cap, budget);
-  try {
-    const chainId = await rpc('eth_chainId', []);
-    report.chainId = 'result' in chainId && chainId.result === '0x1d' ? 'pass' : 'fail';
-    if (report.chainId === 'pass') await pinnedReads(rpc, report, budget);
+    await verifyRegistryRuntime(code);
+    if (budget.isActive()) report.runtimeDigest = 'pass';
   } catch (error) {
-    if (budget.isActive()) report.status = error instanceof ProbeFailure ? error.message : 'unexpected-failure';
+    if (budget.isActive()) {
+      report.runtimeDigest = error instanceof RuntimeVerificationFailure && error.code !== 'runtime-digest-failed'
+        ? 'fail' : 'unsupported';
+    }
   }
 }
 
-async function cryptoProbe(report: SandboxReport, budget: Budget) {
+async function endpointProbe(
+  rpc: RpcClient,
+  endpoint: RpcEndpoint,
+  report: Record<string, string>,
+  budget: ExecutionBudget,
+) {
+  try {
+    const chainId = await rpc.request(endpoint, 'eth_chainId', []);
+    report.chainId = chainId === '0x1d' ? 'pass' : 'fail';
+    if (report.chainId === 'pass') await pinnedReads(rpc, endpoint, report, budget);
+  } catch (error) {
+    if (budget.isActive()) report.status = error instanceof RpcFailure ? error.code : 'unexpected-failure';
+  }
+}
+
+async function commonBlockProbe(rpc: RpcClient, budget: ExecutionBudget, report: Record<string, string>) {
+  try {
+    const selection = await selectCommonBlock(rpc, budget);
+    budget.assertActive();
+    report.selection = 'pass';
+    await selection.recheck();
+    if (budget.isActive()) report.recheck = 'pass';
+  } catch (error) {
+    if (budget.isActive()) {
+      report.status = error instanceof BlockVerificationFailure || error instanceof RpcFailure
+        ? error.code : 'unexpected-failure';
+    }
+  }
+}
+
+async function cryptoProbe(report: SandboxReport, budget: ExecutionBudget) {
   try {
     const bytes = new TextEncoder().encode('abc');
     report.encoding = new TextDecoder().decode(bytes) === 'abc' && bytes.join(',') === '97,98,99' ? 'pass' : 'fail';
-    const fingerprint = await digest(bytes);
+    const fingerprint = await sha256Hex(bytes);
     if (budget.isActive()) {
       report.sha256 = fingerprint === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
         ? 'pass' : 'fail';
@@ -196,68 +122,16 @@ async function cryptoProbe(report: SandboxReport, budget: Budget) {
   }
 }
 
-async function abortProbe(report: SandboxReport, budget: Budget) {
-  if (typeof AbortController !== 'function') {
-    report.fetchAbort = 'unsupported';
-    return;
-  }
-  const controller = new AbortController();
-  const reason = new Error('Helyx diagnostic cancellation');
-  // The upstream fetch wrapper registers a listener as the request starts.
-  const request = fetchRpc(endpoints[0][1], 'eth_chainId', [], controller.signal);
-  controller.abort(reason);
+async function abortProbe(report: SandboxReport, budget: ExecutionBudget) {
   try {
-    const response = await request;
-    cancelBody(response.body);
-    if (budget.isActive()) report.fetchAbort = 'fulfilled';
+    const outcome = await probeRpcAbort(budget);
+    if (budget.isActive()) report.fetchAbort = outcome;
   } catch (error) {
-    if (budget.isActive()) {
-      report.fetchAbort = error === reason ? 'reason-matched' : abortError(error) ? 'abort-error' : 'other-rejection';
-    }
+    if (!(error instanceof DeadlineExceeded)) throw error;
   }
 }
 
-async function runWithinBudget(deadlineMs: number, work: (budget: Budget) => Promise<unknown>) {
-  const started = Date.now();
-  const controller = typeof AbortController === 'function' ? new AbortController() : undefined;
-  const cleanups = new Set<() => void>();
-  let closed = false;
-  const isActive = () => !closed && Date.now() - started < deadlineMs;
-  const budget: Budget = {
-    signal: controller?.signal,
-    isActive,
-    assertActive() {
-      if (!isActive()) throw new ProbeFailure('deadline');
-    },
-    onClose(cleanup) {
-      cleanups.add(cleanup);
-      return () => cleanups.delete(cleanup);
-    },
-  };
-
-  let expired = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const deadline = new Promise<void>((resolve) => {
-      timer = setTimeout(() => {
-        expired = true;
-        closed = true;
-        resolve();
-      }, deadlineMs);
-    });
-    await Promise.race([deadline, work(budget)]);
-  } finally {
-    closed = true;
-    clearTimeout(timer);
-    for (const cleanup of cleanups) cleanup();
-    cleanups.clear();
-    controller?.abort();
-  }
-  const elapsedMs = Date.now() - started;
-  return { deadline: expired || elapsedMs >= deadlineMs ? 'expired' : 'completed', elapsedMs };
-}
-
-async function deadlineFixture(report: SandboxReport, invocation: Budget) {
+async function deadlineFixture(report: SandboxReport, invocation: ExecutionBudget) {
   let release: (() => void) | undefined;
   const delayed = new Promise<void>((resolve) => { release = resolve; });
   let continuation: Promise<void> | undefined;
@@ -270,7 +144,7 @@ async function deadlineFixture(report: SandboxReport, invocation: Budget) {
   release?.();
   const discarded = await continuation?.then(
     () => false,
-    (error: unknown) => error instanceof ProbeFailure && error.message === 'deadline',
+    (error: unknown) => error instanceof DeadlineExceeded,
   );
   if (invocation.isActive()) {
     report.deadlineFixture = result.deadline === 'expired' && discarded ? 'pass' : 'fail';
@@ -281,14 +155,17 @@ export async function runCompatibilityProbes(deadlineMs = overallMs) {
   const sandbox: SandboxReport = {
     encoding: 'pending', sha256: 'pending', fetchAbort: 'pending', deadlineFixture: 'pending',
   };
-  const reports = endpoints.map(([name]) => ({ name, results: { chainId: 'pending' } as Record<string, string> }));
-  const outcome = await runWithinBudget(deadlineMs, (budget) => Promise.all([
-    cryptoProbe(sandbox, budget),
-    abortProbe(sandbox, budget),
-    deadlineFixture(sandbox, budget),
-    ...endpoints.map(([, endpoint], i) => endpointProbe(endpoint, reports[i].results, budget)),
-  ]));
-  console.info('[Helyx Flask] probes', JSON.stringify({
-    sandbox, endpoints: reports, ...outcome,
-  }));
+  const reports = rpcEndpoints.map((name) => ({ name, results: { chainId: 'pending' } as Record<string, string> }));
+  const commonBlock = { selection: 'pending', recheck: 'pending' };
+  const { deadline, elapsedMs } = await runWithinBudget(deadlineMs, async (budget) => {
+    const rpc = createRpcClient(budget, maxRegistryRequests);
+    await Promise.all([
+      cryptoProbe(sandbox, budget),
+      abortProbe(sandbox, budget),
+      deadlineFixture(sandbox, budget),
+      ...reports.map(({ name, results }) => endpointProbe(rpc, name, results, budget)),
+      commonBlockProbe(rpc, budget, commonBlock),
+    ]);
+  });
+  console.info('[Helyx Flask] probes', JSON.stringify({ sandbox, endpoints: reports, commonBlock, deadline, elapsedMs }));
 }

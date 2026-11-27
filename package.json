@@ -2,12 +2,17 @@
   "name": "helyx-names-snap",
   "version": "0.1.0",
   "private": true,
-  "description": "Local MetaMask Flask compatibility prototype for Helyx Names.",
+  "description": "Verified Genesis L1 name lookup for MetaMask.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/HelyxLab/helyx-names-snap.git"
   },
+  "files": [
+    "dist/bundle.js",
+    "images/helyx-names-icon.svg",
+    "snap.manifest.json"
+  ],
   "engines": {
     "node": ">=22"
   },
@@ -16,7 +21,10 @@
     "build": "mm-snap build",
     "validate:manifest": "mm-snap manifest",
     "check:ses": "mm-snap eval",
-    "test": "tsc --noEmit false --module NodeNext --moduleResolution NodeNext --rewriteRelativeImportExtensions --outDir dist/test && node tests/prototype.test.mjs",
+    "build:test": "tsc --noEmit false --module NodeNext --moduleResolution NodeNext --rewriteRelativeImportExtensions --outDir dist/test",
+    "test": "npm run build:test && node tests/prototype.test.mjs && node tests/rpc.test.mjs && node tests/common-block.test.mjs && node tests/registry-abi.test.mjs && node tests/forward-resolver.test.mjs && node tests/reverse-resolver.test.mjs && node tests/name-lookup.test.mjs",
+    "test:mainnet": "npm run build:test && node tests/forward-mainnet.test.mjs",
+    "test:mainnet:reverse": "npm run build:test && node tests/reverse-mainnet.test.mjs",
     "serve": "node scripts/serve.mjs"
   },
   "devDependencies": {

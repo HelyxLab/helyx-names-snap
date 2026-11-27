@@ -14,7 +14,7 @@
 
 ## Official design guidance
 
-- [ ] Provide a valid square SVG that remains discernible on light and dark backgrounds and fits a circular 32 px crop. Check contrast and provide meaningful alternative text where an integration renders the icon. Keep the display name within the recommended 21 characters. [Design guidelines](https://docs.metamask.com/snaps/learn/best-practices/design-guidelines/) · [Publish a Snap](https://docs.metamask.com/snaps/how-to/publish-a-snap/)
+- [ ] Confirm the final icon in the wallet installation and settings views, and provide meaningful alternative text where an integration renders it. The supplied square SVG is packaged unchanged and passed manifest validation and a 32 px circular-crop preview on light and dark backgrounds. Keep the display name within the recommended 21 characters. [Design guidelines](https://docs.metamask.com/snaps/learn/best-practices/design-guidelines/) · [Publish a Snap](https://docs.metamask.com/snaps/how-to/publish-a-snap/)
 
 ## Internal release criteria
 

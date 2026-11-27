@@ -1,6 +1,6 @@
-# Flask compatibility prototype
+# Flask validation and prototype history
 
-The local `0.1.0` build logs sanitized diagnostics and always returns `null`. It asks for name lookup on `eip155:29` with the `gl1` TLD matcher and for network access. It exposes only `onNameLookup`.
+The M8.4.6 build exposes verified `onNameLookup` on `eip155:29`. It requests the `gl1` TLD matcher and network access. The functional handler returns only verified results or `null` and emits no lookup logs. The earlier prototype evidence below applies to the separate compatibility probes.
 
 ## M8.3 completion evidence
 
@@ -20,6 +20,10 @@ Native reverse dispatch, underlying transport cancellation, and `requireCanonica
 
 ## Build and verify
 
+The M8.4.1 manual Flask retest passed all reported checks in **4,040 ms**. That retest covered the shared RPC and execution-budget foundation with the historical fixtures. It preceded the M8.4.2 recent-block checks.
+
+The M8.4.2 manual Flask retest passed all reported checks, including recent common block selection and recheck, in **4,020 ms**. This validates the diagnostic path. The M8.4.3 codec is exercised by automated vectors, and the Flask handler uses its input validators.
+
 Use Node.js 22 or later. From the repository root, run:
 
 ```sh
@@ -34,22 +38,37 @@ npm run serve
 
 The locked development dependencies are MetaMask Snaps CLI `8.4.1`, MetaMask Snaps SDK `13.0.0` and TypeScript `5.9.3`. The lockfile marks `@swc/core@1.11.31` as the sole dependency with an install hook. Its postinstall validates the native binding and can attempt a Wasm fallback download. Validation on Linux used the locked native optional dependency with lifecycle scripts disabled. [Snaps CLI](https://docs.metamask.com/snaps/reference/cli/)
 
-## Test in Flask
+## M8.4.7 manual Brave and Flask validation
 
-1. Use a separate browser profile with only the MetaMask Flask extension and an unfunded test account. Add or select Genesis L1 with chain ID `29`, using the [configured RPC URLs](ARCHITECTURE.md#registry-configuration). [Install MetaMask Flask](https://docs.metamask.com/snaps/get-started/install-flask/)
-2. Open `http://127.0.0.1:8080/` and select **Install local Snap**. Review the two requested permissions. The local Snap ID is `local:http://127.0.0.1:8080`. Remove the existing local installation before retesting a rebuilt copy at the same version. [Connect to a Snap](https://docs.metamask.com/snaps/how-to/connect-to-a-snap/)
-3. In Brave, open `brave://extensions`, enable Developer mode and inspect Flask's `offscreen.html` view for process logs. Filter the console for `[Helyx Flask]`. Record the Brave and Flask extension versions. [Debug a Snap](https://docs.metamask.com/snaps/how-to/debug-a-snap/)
-4. In the native send recipient field on Genesis L1, paste a fresh synthetic name such as `prototype-m837.gl1`. Expect `direction: "forward"`, `chain: "target"` and `accepted: true`. Record the full sanitized probes summary, especially `fetchAbort`, `deadlineFixture`, `deadline` and `elapsedMs`. Expect `deadlineFixture: "pass"` when the invocation has time to complete the fixture.
-5. In separate entries, try `prototype-m837.eth` on Genesis L1, a fresh `.gl1` name on Ethereum, and `0x0000000000000000000000000000000000000001` on Genesis L1. Expect no Snap dispatch in those three cases on the inspected send path. A literal address can still appear through Flask's usual address validation. Use fresh synthetic labels for repeat checks to avoid the extension's domain cache. Stop at the recipient screen.
-6. If DevTools can throttle requests from the actual Snap execution context, apply latency above five seconds and paste another fresh `.gl1` name. Verify that the invocation logs a single `deadline: "expired"` summary near five seconds. After restoring the connection, check for no follow-up RPC stages or additional summaries for that invocation. Use the Network panel to distinguish request cancellation from a request finishing late. If throttling affects only the page or the recipient UI, record that transport cancellation under a real stall remains untested.
-7. Stop the installer with Ctrl+C.
+On November 27, 2026, the functional handler resolved `helyx.gl1`, `lucas.gl1`, and `helyxlab.gl1` in the native recipient field. Brave and Flask displayed **Address resolved via Helyx Names**. An unresolved name produced no Helyx Names recipient. The negative chain and TLD controls passed.
 
-## Interpret the evidence
+| Manual check | Observed result |
+| --- | --- |
+| Uncached forward lookup | 12 Snap RPC requests, six per provider |
+| Same name and chain within 60 seconds | Zero Snap RPC requests |
+| Re-entry after cache expiry | 12 new Snap RPC requests |
+| Vicky blocked | Resolution failed closed |
+| Vicky unblocked and cached miss expired | Resolution recovered |
 
-- Probe calls use only fixed diagnostic fixtures. RPCs receive no entered names or addresses. Dispatch logs contain only chain category, direction and acceptance. Probe summaries contain only fixed endpoint labels, status codes and elapsed time.
+This run verified native forward behavior and the wallet cache. Native reverse dispatch, underlying transport cancellation during a real stall, orphan-block canonicality, and provider independence remain unresolved. The supplied icon was integrated after this reported run. Its in-wallet appearance still needs a check on a fresh local installation.
+
+## Test the functional handler in Flask
+
+1. Use an isolated browser profile with only MetaMask Flask and an unfunded test account. Add or select Genesis L1 with chain ID `29` and a [configured RPC URL](ARCHITECTURE.md#registry-configuration). Record the browser and extension versions. [Install MetaMask Flask](https://docs.metamask.com/snaps/get-started/install-flask/)
+2. Open `http://127.0.0.1:8080/`, select **Install local Snap**, and review the two permissions. The local Snap ID is `local:http://127.0.0.1:8080`. Remove the prior local build before reinstalling the same version. [Connect to a Snap](https://docs.metamask.com/snaps/how-to/connect-to-a-snap/)
+3. In the Genesis L1 send recipient field, enter `helyx.gl1`. Confirm that Helyx Names supplies the expected recipient `0x2700fc08b43736222d2044360e13d1659e4ffa26`, the current positive fixture in the mainnet smoke suite. Record the time from entry until the result appears. Stop at the recipient screen.
+4. Try the unregistered test fixture `m844-unregistered-9e3db7c4a186502f.gl1`. Expect no Helyx Names recipient. Try `.eth` on Genesis L1 and `.gl1` on Ethereum as negative controls for Helyx dispatch. A different resolver may supply its own result.
+5. Use the extension's Network panel to compare an uncached lookup, a repeat of the exact name on the same chain within 60 seconds of completion, and a re-entry after 60 seconds. In Brave, start from `brave://extensions` and inspect Flask's `offscreen.html` view where available. Count lookup POSTs to the two RPCs and exclude preflight requests and ordinary wallet RPC activity. The inspected release can skip Snap dispatch for the repeat and can dispatch again when the name is re-entered after expiry. Expiry alone will not refresh a displayed result. Use the fixed public fixtures and record counts and timings without exporting request or response bodies. [Debug a Snap](https://docs.metamask.com/snaps/how-to/debug-a-snap/) · [Cache and recipient freshness](ARCHITECTURE.md#metamask-forward-cache-and-recipient-freshness)
+6. Where DevTools controls the actual Snap network context, block one configured RPC or delay it beyond five seconds. Retry the positive fixture after its host cache entry has expired. Confirm a failed invocation supplies no Helyx Names result and a delayed response causes no later lookup stage. Restore the network settings and wait out any cached miss before retesting. Record if DevTools could not affect the Snap context.
+7. Try pasting a literal EVM address as a control. Flask `13.59.0-flask.0` validates literal EVM addresses directly in send, so this does not exercise the reverse handler. If a wallet surface actually dispatches reverse lookups, use the resolving address from step 3 and the no-primary fixture `0x0000000000000000000000000000000000000001`. Record the surface and its result. Otherwise leave native reverse dispatch open. `npm test` covers the reverse handler and `npm run test:mainnet:reverse` checks the real reverse resolver outside Flask.
+8. Stop the installer with Ctrl+C. Keep validation read-only.
+
+## Earlier prototype evidence
+
+- Probe calls use fixed historical fixtures and headers from the two configured RPCs. RPCs receive no entered names or addresses. Probe summaries contain only fixed endpoint labels, status codes and elapsed time.
 - Both endpoints first receive `eth_chainId`. After a matching result, the prototype reads the deployment header and tests EIP-1898 `eth_getCode` and `eth_call` against the deployment block, its predeployment parent and an unknown hash. The call fixture is `reverseResolve` with the zero address. The expected change across blocks helps detect a provider silently reading latest. An unknown hash tests rejection. A controlled noncanonical hash is still needed to verify enforcement of `requireCanonical` on a known orphan. [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898)
 - A passing `chainId` also confirms that the HTTPS request and bounded streaming read worked. `fetch-failed` alone cannot distinguish CORS, DNS, TLS or other fetch failures. Inspect browser network diagnostics for the cause. Streaming is required for this probe and an unavailable reader is recorded as `stream-unavailable`.
-- The prototype uses a five-second shared deadline for up to 17 fetch attempts per invocation, including the cancellation probe. It caps response bodies at 2 KiB for chain ID and call results, or 64 KiB for headers and runtime code. These are diagnostic values. Automated tests cover stalled fetches and body reads, including an unavailable controller and a reader cancellation that never settles.
+- The standalone probes use a five-second shared deadline for up to 25 fetch attempts per invocation, including the cancellation probe, the 16 historical requests, and up to eight recent-block requests. It caps response bodies at 2 KiB for chain ID and call results, or 64 KiB for headers and runtime code. The [recent-block bounds](ARCHITECTURE.md#recent-common-block-selection-and-recheck) are provisional. Automated tests cover stalled fetches and body reads, including an unavailable controller and a reader cancellation that never settles.
 - For `fetchAbort`, `reason-matched` means the original cancellation reason reached the caller, and `abort-error` means the fetch rejected with that standard name. `other-rejection` is inconclusive. `fulfilled` means the request delivered a response despite the abort attempt. `pending` means no probe result was accepted before the summary, and `unsupported` means the controller was missing. No raw exception data is logged.
 - The four revised Brave/Flask runs confirmed forward dispatch, HTTPS and streamed RPC reads, historical checks, abort reason propagation, and synthetic deadline enforcement. A controlled transport stall, native reverse dispatch, and orphan-block canonicality remain open. Production budgets still require measurements. [Execution environment](https://docs.metamask.com/snaps/learn/about-snaps/execution-environment/)
 

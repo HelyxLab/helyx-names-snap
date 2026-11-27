@@ -1,16 +1,17 @@
 {
   "version": "0.1.0",
-  "description": "Local compatibility diagnostics for Genesis L1 name lookup.",
+  "description": "Verified forward and reverse .gl1 lookup on Genesis L1.",
   "proposedName": "Helyx Names",
   "repository": {
     "type": "git",
     "url": "https://github.com/HelyxLab/helyx-names-snap.git"
   },
   "source": {
-    "shasum": "gjNepN8/Vj6nPzkFKcR83/rPjlmujyN1Ld4lLoDsCnc=",
+    "shasum": "VRpfG7Vl7nFxN26moSA8kjuSYiLTtvxnfyyMIzEqyvY=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",
+        "iconPath": "images/helyx-names-icon.svg",
         "packageName": "helyx-names-snap",
         "registry": "https://registry.npmjs.org/"
       }
