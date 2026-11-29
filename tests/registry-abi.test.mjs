@@ -7,7 +7,7 @@ import {
   encodeReverseResolveCall,
   isGl1Name,
   isLookupAddress,
-} from '../dist/test/registry-abi.js';
+} from '../dist/test/src/registry-abi.js';
 
 const resolveSelector = '0x461a4478';
 const reverseSelector = '0x9af8b7aa';

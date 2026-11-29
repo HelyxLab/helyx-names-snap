@@ -31,10 +31,21 @@ export class RpcFailure extends Error {
   }
 }
 
+/**
+ * Checks whether a value is a non-null, non-array object.
+ * @param value - The candidate object.
+ * @returns Whether the value is a record.
+ */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/**
+ * Checks whether a string matches the expected encoding.
+ * @param value - The candidate value.
+ * @param pattern - The required encoding pattern.
+ * @returns Whether the value matches.
+ */
 function matches(value: unknown, pattern: RegExp): value is string {
   return typeof value === 'string' && pattern.test(value);
 }
@@ -44,16 +55,33 @@ const hash = /^0x[0-9a-fA-F]{64}$/u;
 const address = /^0x[0-9a-fA-F]{40}$/u;
 const bytes = /^0x(?:[0-9a-fA-F]{2})*$/u;
 
-function fields(value: Record<string, unknown>, ...keys: string[]) {
+/**
+ * Requires exactly the specified own properties.
+ * @param value - The candidate record.
+ * @param keys - The required property names.
+ * @returns Whether the property set matches.
+ */
+function fields(value: Record<string, unknown>, ...keys: string[]): boolean {
   return Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
 }
 
+/**
+ * Validates an EIP-1898 canonical block reference.
+ * @param value - The candidate block reference.
+ * @returns Whether the reference is valid.
+ */
 function isCanonicalBlock(value: unknown): value is CanonicalBlock {
   return isRecord(value) && fields(value, 'blockHash', 'requireCanonical')
     && matches(value.blockHash, hash) && value.requireCanonical === true;
 }
 
-function validParams(method: RpcMethod, params: unknown) {
+/**
+ * Validates parameters for an allowed read-only RPC method.
+ * @param method - The requested RPC method.
+ * @param params - The candidate parameters.
+ * @returns Whether the parameters are valid.
+ */
+function validParams(method: RpcMethod, params: unknown): boolean {
   if (!Array.isArray(params)) return false;
   if (method === 'eth_chainId') return params.length === 0;
   if (params.length !== 2) return false;
@@ -64,7 +92,12 @@ function validParams(method: RpcMethod, params: unknown) {
   return isRecord(input) && fields(input, 'to', 'data') && matches(input.to, address) && matches(input.data, bytes);
 }
 
-function parseBytes(value: unknown) {
+/**
+ * Validates a hexadecimal byte response.
+ * @param value - The RPC result.
+ * @returns The validated hexadecimal string.
+ */
+function parseBytes(value: unknown): string {
   if (!matches(value, bytes)) throw new RpcFailure('invalid-result');
   return value;
 }
@@ -72,14 +105,19 @@ function parseBytes(value: unknown) {
 const methods = {
   eth_chainId: {
     maxBytes: 2_048,
-    parse(value: unknown) {
+    parse(value: unknown): string {
       if (!matches(value, quantity)) throw new RpcFailure('invalid-result');
       return value;
     },
   },
   eth_getBlockByNumber: {
     maxBytes: 65_536,
-    parse(value: unknown) {
+    parse(value: unknown): {
+      number: string;
+      hash: string;
+      parentHash: string;
+      timestamp: string;
+    } {
       if (!isRecord(value) || !matches(value.number, quantity) || !matches(value.timestamp, quantity)
         || !matches(value.hash, hash) || !matches(value.parentHash, hash)) {
         throw new RpcFailure('invalid-result');
@@ -92,23 +130,34 @@ const methods = {
   eth_call: { maxBytes: 2_048, parse: parseBytes },
 };
 
-type RpcResult<M extends RpcMethod> = ReturnType<(typeof methods)[M]['parse']>;
+type RpcResult<Method extends RpcMethod> = ReturnType<(typeof methods)[Method]['parse']>;
 export type RpcBlockHeader = RpcResult<'eth_getBlockByNumber'>;
 export type RpcClient = ReturnType<typeof createRpcClient>;
 type Cancelable = { cancel(): Promise<void> };
 
-function discardBody(body: Cancelable | null) {
+/**
+ * Schedules cancellation of an unused response body.
+ * @param body - The response body to discard.
+ */
+function discardBody(body: Cancelable | null): void {
   if (body) runCleanup(() => body.cancel());
 }
 
-async function readBody(response: Response, cap: number, budget: ExecutionBudget) {
+/**
+ * Reads a bounded response stream under the shared deadline.
+ * @param response - The HTTP response.
+ * @param cap - Maximum accepted bytes.
+ * @param budget - The shared execution budget.
+ * @returns The strictly decoded UTF-8 response.
+ */
+async function readBody(response: Response, cap: number, budget: ExecutionBudget): Promise<string> {
   if (typeof response.body?.getReader !== 'function') {
     discardBody(response.body);
     throw new RpcFailure('stream-unavailable');
   }
 
   const reader = response.body.getReader();
-  const cancel = () => reader.cancel();
+  const cancel = (): Promise<void> => reader.cancel();
   const unregister = budget.onClose(cancel);
   let offset = 0;
   const buffer = new Uint8Array(cap);
@@ -129,7 +178,13 @@ async function readBody(response: Response, cap: number, budget: ExecutionBudget
   }
 }
 
-function parseEnvelope(payload: unknown, id: number) {
+/**
+ * Validates a JSON-RPC envelope and its request identifier.
+ * @param payload - The decoded response.
+ * @param id - The expected request identifier.
+ * @returns The RPC result.
+ */
+function parseEnvelope(payload: unknown, id: number): unknown {
   if (!isRecord(payload) || payload.jsonrpc !== '2.0' || payload.id !== id) {
     throw new RpcFailure('invalid-envelope');
   }
@@ -142,7 +197,16 @@ function parseEnvelope(payload: unknown, id: number) {
   throw new RpcFailure('invalid-envelope');
 }
 
-async function send(endpoint: RpcEndpoint, method: RpcMethod, params: unknown[], id: number, signal?: AbortSignal) {
+/**
+ * Sends a request to a configured HTTPS endpoint.
+ * @param endpoint - The configured RPC provider.
+ * @param method - The allowed RPC method.
+ * @param params - The request parameters.
+ * @param id - The request identifier.
+ * @param signal - The optional cancellation signal.
+ * @returns The HTTP response.
+ */
+async function send(endpoint: RpcEndpoint, method: RpcMethod, params: unknown[], id: number, signal?: AbortSignal): Promise<Response> {
   const options: RequestInit = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -155,22 +219,48 @@ async function send(endpoint: RpcEndpoint, method: RpcMethod, params: unknown[],
 }
 
 
-export function createRpcClient(budget: ExecutionBudget, maxRequests: number) {
+/**
+ * Creates a read-only RPC client with a shared request limit.
+ * @param budget - The invocation execution budget.
+ * @param maxRequests - Maximum requests per invocation.
+ * @returns The bounded RPC client.
+ */
+export function createRpcClient(
+  budget: ExecutionBudget,
+  maxRequests: number,
+): {
+  request: <Method extends RpcMethod>(
+    endpoint: RpcEndpoint,
+    method: Method,
+    params: RpcParams[Method],
+  ) => Promise<RpcResult<Method>>;
+} {
   if (!Number.isSafeInteger(maxRequests) || maxRequests < 1) throw new RangeError('invalid-request-limit');
   let requests = 0;
 
-  function nextId() {
+  /**
+   * Reserves the next request identifier within the budget.
+   * @returns The next request identifier.
+   */
+  function nextId(): number {
     budget.assertActive();
     if (requests >= maxRequests) throw new RpcFailure('request-limit');
     requests += 1;
     return requests;
   }
 
-  async function request<M extends RpcMethod>(
+  /**
+   * Executes and validates an allowed RPC request.
+   * @param endpoint - The configured RPC provider.
+   * @param method - The requested RPC method.
+   * @param params - The method parameters.
+   * @returns The validated method-specific result.
+   */
+  async function request<Method extends RpcMethod>(
     endpoint: RpcEndpoint,
-    method: M,
-    params: RpcParams[M],
-  ): Promise<RpcResult<M>> {
+    method: Method,
+    params: RpcParams[Method],
+  ): Promise<RpcResult<Method>> {
     if (!Object.hasOwn(endpoints, endpoint) || !Object.hasOwn(methods, method) || !validParams(method, params)) {
       throw new RpcFailure('invalid-request');
     }
@@ -198,7 +288,7 @@ export function createRpcClient(budget: ExecutionBudget, maxRequests: number) {
     }
 
     budget.assertActive();
-    const result = methods[method].parse(parseEnvelope(payload, id)) as RpcResult<M>;
+    const result = methods[method].parse(parseEnvelope(payload, id)) as RpcResult<Method>;
     budget.assertActive();
     return result;
   }
@@ -206,7 +296,16 @@ export function createRpcClient(budget: ExecutionBudget, maxRequests: number) {
   return { request };
 }
 
-export async function probeRpcAbort(budget: ExecutionBudget) {
+/**
+ * Checks abort behavior for standalone compatibility diagnostics.
+ * @param budget - The diagnostic execution budget.
+ * @returns The observed cancellation outcome.
+ */
+export async function probeRpcAbort(
+  budget: ExecutionBudget,
+): Promise<
+  'unsupported' | 'reason-matched' | 'abort-error' | 'other-rejection' | 'fulfilled'
+> {
   if (typeof AbortController !== 'function') return 'unsupported';
   budget.assertActive();
   const controller = new AbortController();

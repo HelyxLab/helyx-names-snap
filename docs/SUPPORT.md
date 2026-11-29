@@ -1,0 +1,73 @@
+# Helyx Names Support
+
+Helyx Names is maintained by Helyx.
+
+**Status:** Pre-release. Public installation and support channels
+are pending activation and verification.
+
+## Frequently asked questions
+
+### What does Helyx Names do?
+
+Helyx Names resolves .gl1 names to EVM addresses on Genesis L1.
+It also supports verified reverse lookup when MetaMask requests
+address-based name resolution.
+
+### How do I install it?
+
+After the Snap is allowlisted, use its official MetaMask Snaps
+Directory listing. Verify the publisher, package name and
+requested permissions before confirming installation.
+
+Public installation is not yet available.
+
+### How do I use it?
+
+Select Genesis L1 in a supported MetaMask extension and enter
+a registered .gl1 name in the recipient field.
+
+Always verify the resolved recipient before confirming a
+transaction.
+
+### What does it not do?
+
+The Snap does not register, renew or transfer names.
+It does not manage accounts, access private keys, sign messages
+or submit transactions.
+
+Name management is available through the official
+[Helyx Names website](https://helyxnames.helyxlab.workers.dev).
+
+### What if a name does not resolve?
+
+- Confirm that Genesis L1 is selected.
+- Check the spelling and registration status of the name.
+- Verify its associated EVM address on the Helyx Names website.
+- Try again when network connectivity is available.
+
+The Snap returns no result when verification fails.
+MetaMask may temporarily reuse cached lookup results.
+
+Native reverse dispatch and mobile compatibility remain
+unverified.
+
+### How do I contact support?
+
+The designated public support channel is
+[GitHub Issues](https://github.com/HelyxLab/helyx-names-snap/issues).
+
+Include the Snap version, MetaMask version, operating system,
+expected behavior and observed behavior.
+
+Use public or synthetic examples. Never disclose recovery
+phrases, private keys or sensitive wallet information.
+
+For potential security vulnerabilities, follow the
+[security policy](../SECURITY.md) instead of opening a public issue.
+
+## Additional information
+
+- [Privacy](PRIVACY.md)
+- [Architecture](ARCHITECTURE.md)
+- [Security policy](../SECURITY.md)
+- [Official Helyx Names website](https://helyxnames.helyxlab.workers.dev)

@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { resolveVerifiedReverse } from '../dist/test/reverse-resolver.js';
+import { resolveVerifiedReverse } from '../dist/test/src/reverse-resolver.js';
 
 const fixtures = [
   { tag: 'primary', account: '0x2700fc08b43736222d2044360e13d1659e4ffa26', expected: 'helyx.gl1' },

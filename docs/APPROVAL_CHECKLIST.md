@@ -2,6 +2,23 @@
 
 **Status: Pending.** The target permissions, `endowment:name-lookup` and `endowment:network-access`, are protected under the current documented open-permissions list. Standard extension installation depends on allowlisting the published version. Recheck these requirements and the submission form before release. [Get allowlisted](https://docs.metamask.com/snaps/how-to/get-allowlisted/#open-permissions)
 
+## Local release preparation evidence
+
+- [x] Automated tests: 169 passed.
+- [x] TypeScript type checking and explicit strict configuration.
+- [x] Snap build and sandbox evaluation.
+- [x] Standard and complementary Snapper scans, with coverage limitations recorded.
+- [x] Review of remaining source findings and development dependencies.
+- [x] Production dependency audit: zero reported vulnerabilities.
+- [x] Local npm candidate contents and bundle integrity verified.
+- [x] Consolidated security review prepared.
+- [ ] Independent acceptance of proposed residual finding dispositions.
+- [ ] Final publishable package verification.
+- [ ] Current official requirements and submission form verification.
+
+See the [release security review](RELEASE_SECURITY_REVIEW.md).
+Local preparation evidence does not establish MetaMask approval.
+
 ## Documented prerequisites and submission
 
 - [ ] Make the exact Snap source publicly readable and publish the package to the public npm registry. Verify alignment with MetaMask's documented compliance prerequisite. [Get allowlisted](https://docs.metamask.com/snaps/how-to/get-allowlisted/#prerequisites)

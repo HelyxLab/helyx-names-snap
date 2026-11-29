@@ -1,10 +1,17 @@
 import { encodeResolveCall, encodeReverseResolveCall, isLookupAddress } from './registry-abi.ts';
+import type { RpcBlockHeader } from './rpc.ts';
 import { withVerifiedRegistry } from './verified-registry.ts';
 
 const maxRequests = 14;
 
-/** Returns a rechecked observation. A null name means both providers reported an empty primary name. */
-export async function resolveVerifiedReverse(address: unknown) {
+/**
+ * Returns a verified reverse lookup with a same-block forward proof.
+ * @param address - The candidate EVM address.
+ * @returns The observation; a null name means unanimous absence.
+ */
+export async function resolveVerifiedReverse(
+  address: unknown,
+): Promise<{ name: string | null; block: Readonly<RpcBlockHeader> }> {
   const { value, block } = await withVerifiedRegistry(
     maxRequests,
     () => {

@@ -15,24 +15,49 @@ const addressPattern = /^0x[0-9a-fA-F]{40}$/u;
 const forwardResultPattern = /^0x[0-9a-fA-F]{64}$/u;
 const reverseResultPattern = /^0x(?:[0-9a-fA-F]{64}){2,5}$/u;
 
+/**
+ * Checks whether a value is a canonical .gl1 name.
+ * @param value - The candidate name.
+ * @returns Whether the name is valid.
+ */
 export function isGl1Name(value: unknown): value is string {
   return typeof value === 'string' && value.length <= maxNameBytes
     && value.endsWith(suffix) && namePattern.test(value);
 }
 
+/**
+ * Checks whether a value is a nonzero EVM address.
+ * @param value - The candidate address.
+ * @returns Whether the address is valid.
+ */
 export function isLookupAddress(value: unknown): value is string {
   return typeof value === 'string' && value.length === 2 + addressHexLength
     && value !== zeroAddress && addressPattern.test(value);
 }
 
-function uintWord(value: number) {
+/**
+ * Encodes an unsigned ABI word.
+ * @param value - The numeric value.
+ * @returns The padded hexadecimal word.
+ */
+function uintWord(value: number): string {
   return value.toString(16).padStart(wordHexLength, '0');
 }
 
-function paddedHexLength(length: number) {
+/**
+ * Calculates the padded ABI hexadecimal length.
+ * @param length - The byte length.
+ * @returns The padded hexadecimal length.
+ */
+function paddedHexLength(length: number): number {
   return Math.ceil(length / wordBytes) * wordHexLength;
 }
 
+/**
+ * Encodes a forward registry lookup.
+ * @param name - The canonical .gl1 name.
+ * @returns ABI-encoded calldata.
+ */
 export function encodeResolveCall(name: unknown): string {
   if (!isGl1Name(name)) throw new TypeError('invalid-resolve-name');
   const label = name.slice(0, -suffix.length);
@@ -42,11 +67,21 @@ export function encodeResolveCall(name: unknown): string {
     + hex.padEnd(paddedHexLength(bytes.length), '0');
 }
 
+/**
+ * Encodes a reverse registry lookup.
+ * @param address - The nonzero EVM address.
+ * @returns ABI-encoded calldata.
+ */
 export function encodeReverseResolveCall(address: unknown): string {
   if (!isLookupAddress(address)) throw new TypeError('invalid-reverse-address');
   return reverseResolveSelector + addressPadding + address.slice(2).toLowerCase();
 }
 
+/**
+ * Decodes a strictly validated forward lookup result.
+ * @param result - The RPC call result.
+ * @returns The resolved address or null.
+ */
 export function decodeResolveResult(result: unknown): string | null {
   if (typeof result !== 'string' || result.length !== 2 + wordHexLength
     || !forwardResultPattern.test(result) || !result.startsWith('0x' + addressPadding)) {
@@ -57,8 +92,13 @@ export function decodeResolveResult(result: unknown): string | null {
   return address === zeroAddress ? null : address;
 }
 
+/**
+ * Decodes a strictly validated reverse lookup result.
+ * @param result - The RPC call result.
+ * @returns The canonical name or null.
+ */
 export function decodeReverseResolveResult(result: unknown): string | null {
-  const invalid = () => new TypeError('invalid-reverse-result');
+  const invalid = (): TypeError => new TypeError('invalid-reverse-result');
   const lengthStart = 2 + wordHexLength;
   const dataStart = lengthStart + wordHexLength;
   if (typeof result !== 'string' || result.length < dataStart

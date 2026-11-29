@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { test } from 'node:test';
-import { onNameLookup } from '../dist/test/index.js';
+import { onNameLookup } from '../dist/test/src/index.js';
 import { block, fixtureRuntime, hash, mockDigest, mockRegistry, now, quantity } from './fixtures/verified-registry.mjs';
 
 const chainId = 'eip155:29';

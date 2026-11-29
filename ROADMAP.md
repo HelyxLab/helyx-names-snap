@@ -10,7 +10,15 @@
 8. **M8.4.8 complete.** Functional demonstration validated the installed Snap, identity, permissions, three native forward lookups and an unresolved name. Five screenshots retained. No transactions signed or submitted. [Demonstration evidence](docs/FLASK_PROTOTYPE.md#m848-functional-demonstration)
 9. **Partially verified.** Read-only Node smoke tests passed for both lookup directions against the deployed registry and both providers. Broader mainnet and wallet validation remains pending.
 10. **M8.5 implemented and partially validated.** Private frontend installation, connection status, recovery, same-origin request coordination and native forward lookup passed manual Flask validation on November 27, 2026. All 460 frontend tests passed. Full screen-reader testing, revocation during pending confirmation and native reverse dispatch remain open. [Integration evidence](https://github.com/HelyxLab/helyx-names/blob/9b9b66f6ac93ecdb17e1c1c3478ee6681895c7b4/SNAP_INTEGRATION.md)
-11. **Pending.** Review security, dependencies and submission readiness.
+11. **M8.6 release preparation in progress.**
+    - M8.6.1: Initial independent code and security review completed with conditions.
+    - M8.6.2: Snapper review and TypeScript refinements completed. All 169 automated tests passed and the audited bundle remained byte-identical.
+    - M8.6.3: Dependency review completed. No production dependency vulnerabilities were reported. Development dependency findings and proposed dispositions are documented.
+    - M8.6.4: Local npm candidate generated and its six packaged files verified. Publication remains disabled.
+    - M8.6.5: Submission documentation and operational prerequisites under review.
+    - M8.6.6: Final independent security and MetaMask compliance review pending.
+
+    [Release security review](docs/RELEASE_SECURITY_REVIEW.md)
 12. **Pending.** Make the repository public and publish the reviewed bundle to npm.
 13. **Pending.** Submit the exact npm version to MetaMask for allowlisting and complete review.
 14. **Pending.** Test installation and both lookup flows in the standard MetaMask extension after allowlisting.

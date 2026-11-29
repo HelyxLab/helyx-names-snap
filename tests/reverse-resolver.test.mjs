@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DeadlineExceeded } from '../dist/test/execution-budget.js';
-import { resolveVerifiedReverse } from '../dist/test/reverse-resolver.js';
+import { DeadlineExceeded } from '../dist/test/src/execution-budget.js';
+import { resolveVerifiedReverse } from '../dist/test/src/reverse-resolver.js';
 import { block, digestBuffer, fixtureRuntime, hash, mockDigest, mockRegistry, now, quantity, rejects } from './fixtures/verified-registry.mjs';
 
 const account = '0x' + 'aB'.repeat(20);

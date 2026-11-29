@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { test } from 'node:test';
-import { DeadlineExceeded, runWithinBudget } from '../dist/test/execution-budget.js';
-import { createRpcClient, RpcFailure } from '../dist/test/rpc.js';
+import { DeadlineExceeded, runWithinBudget } from '../dist/test/src/execution-budget.js';
+import { createRpcClient, RpcFailure } from '../dist/test/src/rpc.js';
 
 const privateValue = 'private-provider-response';
 const blockHash = '0x' + 'a'.repeat(64);

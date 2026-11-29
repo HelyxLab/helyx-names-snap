@@ -7,8 +7,11 @@
     "allowImportingTsExtensions": true,
     "types": [],
     "strict": true,
+    "noImplicitAny": true,
+    "strictBindCallApply": true,
+    "alwaysStrict": true,
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "tests/diagnostics/**/*.ts"]
 }

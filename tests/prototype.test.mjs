@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { test } from 'node:test';
-import { runCompatibilityProbes } from '../dist/test/probes.js';
+import { runCompatibilityProbes } from '../dist/test/tests/diagnostics/probes.js';
 
 const endpoints = [
   'https://evm.genesisl1.firsttensor.com',

@@ -12,12 +12,21 @@ export class RuntimeVerificationFailure extends Error {
   }
 }
 
-export async function sha256Hex(bytes: Uint8Array<ArrayBuffer>) {
+/**
+ * Computes a SHA-256 digest using Web Crypto.
+ * @param bytes - The input bytes.
+ * @returns The lowercase hexadecimal digest.
+ */
+export async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-export async function verifyRegistryRuntime(code: string) {
+/**
+ * Verifies registry runtime code against the pinned digest.
+ * @param code - The runtime bytecode returned by an RPC.
+ */
+export async function verifyRegistryRuntime(code: string): Promise<void> {
   if (!/^0x(?:[0-9a-fA-F]{2})+$/u.test(code) || /^0x0+$/u.test(code)) {
     throw new RuntimeVerificationFailure('invalid-runtime-code');
   }

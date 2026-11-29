@@ -1,9 +1,9 @@
-import { BlockVerificationFailure, selectCommonBlock } from './common-block.ts';
-import { DeadlineExceeded, runWithinBudget } from './execution-budget.ts';
-import type { ExecutionBudget } from './execution-budget.ts';
-import { registryAddress, RuntimeVerificationFailure, sha256Hex, verifyRegistryRuntime } from './registry-runtime.ts';
-import { createRpcClient, probeRpcAbort, RpcFailure, rpcEndpoints } from './rpc.ts';
-import type { RpcClient, RpcEndpoint } from './rpc.ts';
+import { BlockVerificationFailure, selectCommonBlock } from '../../src/common-block.ts';
+import { DeadlineExceeded, runWithinBudget } from '../../src/execution-budget.ts';
+import type { ExecutionBudget } from '../../src/execution-budget.ts';
+import { registryAddress, RuntimeVerificationFailure, sha256Hex, verifyRegistryRuntime } from '../../src/registry-runtime.ts';
+import { createRpcClient, probeRpcAbort, RpcFailure, rpcEndpoints } from '../../src/rpc.ts';
+import type { RpcClient, RpcEndpoint } from '../../src/rpc.ts';
 
 const deploymentHeight = '0xd705df';
 const deploymentHash = '0x8a8b64fc95407b3d42ffdfc48313c06e76677737038f7088062ae8858e6a0eed';

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { selectCommonBlock } from '../dist/test/common-block.js';
-import { DeadlineExceeded, runWithinBudget } from '../dist/test/execution-budget.js';
-import { createRpcClient } from '../dist/test/rpc.js';
+import { selectCommonBlock } from '../dist/test/src/common-block.js';
+import { DeadlineExceeded, runWithinBudget } from '../dist/test/src/execution-budget.js';
+import { createRpcClient } from '../dist/test/src/rpc.js';
 
 const urls = ['https://evm.genesisl1.firsttensor.com', 'https://evm.vicky.gl1infra.online'];
 const now = 1_790_000_000;

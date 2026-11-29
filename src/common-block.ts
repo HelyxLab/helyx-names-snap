@@ -17,34 +17,72 @@ export class BlockVerificationFailure extends Error {
   }
 }
 
-function validateHeader(header: RpcBlockHeader) {
+/**
+ * Checks header quantity bounds and rejects a zero block hash.
+ * @param header - The validated RPC header.
+ */
+function validateHeader(header: RpcBlockHeader): void {
   // The client checks encoding. Limit each quantity to 64 bits before converting it.
   if (header.number.length > 18 || header.timestamp.length > 18 || header.hash === zeroHash) {
     throw new BlockVerificationFailure('invalid-header');
   }
 }
 
-function assertFresh(header: RpcBlockHeader, now: bigint) {
+/**
+ * Rejects stale or excessively future-dated blocks.
+ * @param header - The block header.
+ * @param now - Current Unix time in seconds.
+ */
+function assertFresh(header: RpcBlockHeader, now: bigint): void {
   const timestamp = BigInt(header.timestamp);
   if (timestamp < now - maxAgeSeconds) throw new BlockVerificationFailure('stale-block');
   if (timestamp > now + maxFutureSeconds) throw new BlockVerificationFailure('future-block');
 }
 
-function wallTimeSeconds() {
+/**
+ * Returns the current wall-clock time.
+ * @returns Unix time in seconds.
+ */
+function wallTimeSeconds(): bigint {
   return BigInt(Math.floor(Date.now() / 1000));
 }
 
-function sameHeader(left: RpcBlockHeader, right: RpcBlockHeader) {
+/**
+ * Compares the relevant fields of two block headers.
+ * @param left - The first header.
+ * @param right - The second header.
+ * @returns Whether the headers agree.
+ */
+function sameHeader(left: RpcBlockHeader, right: RpcBlockHeader): boolean {
   return left.number === right.number && left.timestamp === right.timestamp
     && left.hash === right.hash && left.parentHash === right.parentHash;
 }
 
-export async function selectCommonBlock(rpc: RpcClient, budget: ExecutionBudget) {
+/**
+ * Selects a fresh block agreed upon by both RPC providers.
+ * @param rpc - The bounded RPC client.
+ * @param budget - The shared execution budget.
+ * @returns The selected block and its canonicality checks.
+ */
+export async function selectCommonBlock(
+  rpc: RpcClient,
+  budget: ExecutionBudget,
+): Promise<{
+  block: Readonly<RpcBlockHeader>;
+  blockRef: Readonly<{ blockHash: string; requireCanonical: true }>;
+  assertCurrent: () => void;
+  recheck(): Promise<void>;
+}> {
   const chains = await Promise.all(rpcEndpoints.map((endpoint) => rpc.request(endpoint, 'eth_chainId', [])));
   budget.assertActive();
   if (chains.some((chain) => chain !== chainId)) throw new BlockVerificationFailure('wrong-chain');
 
-  async function readHeaders(tag: string) {
+  /**
+   * Reads and validates headers from both providers.
+   * @param tag - The requested block height or latest tag.
+   * @returns The validated header pair.
+   */
+  async function readHeaders(tag: string): Promise<readonly [RpcBlockHeader, RpcBlockHeader]> {
     const [first, second] = await Promise.all(rpcEndpoints.map((endpoint) =>
       rpc.request(endpoint, 'eth_getBlockByNumber', [tag, false]),
     ));
@@ -76,7 +114,10 @@ export async function selectCommonBlock(rpc: RpcClient, budget: ExecutionBudget)
 
   const block = Object.freeze(firstBlock);
   const blockRef = Object.freeze({ blockHash: block.hash, requireCanonical: true } as const);
-  function assertCurrent() {
+  /**
+   * Checks the deadline and selected block freshness.
+   */
+  function assertCurrent(): void {
     budget.assertActive();
     assertFresh(block, wallTimeSeconds());
   }
@@ -85,7 +126,7 @@ export async function selectCommonBlock(rpc: RpcClient, budget: ExecutionBudget)
     block,
     blockRef,
     assertCurrent,
-    async recheck() {
+    async recheck(): Promise<void> {
       assertCurrent();
       const headers = await readHeaders(height);
       if (headers.some((header) => !sameHeader(header, block))) {

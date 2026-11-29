@@ -15,4 +15,7 @@ Native reverse dispatch in Flask remains unverified. npm publication and MetaMas
 - [Roadmap](ROADMAP.md) and [repository instructions](AGENTS.md)
 - [Architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md)
 - [Test plan](docs/TEST_PLAN.md) and [approval checklist](docs/APPROVAL_CHECKLIST.md)
+- [Release security review](docs/RELEASE_SECURITY_REVIEW.md)
+- [Support and frequently asked questions](docs/SUPPORT.md)
+- [Functional demonstration](docs/DEMONSTRATION.md)
 - [Security reporting](SECURITY.md), [privacy](docs/PRIVACY.md) and [MIT license](LICENSE)

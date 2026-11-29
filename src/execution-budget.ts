@@ -11,18 +11,28 @@ export type ExecutionBudget = {
   onClose(cleanup: () => void | Promise<void>): () => boolean;
 };
 
-type Outcome<T> =
-  | { deadline: 'completed'; elapsedMs: number; value: T }
+type Outcome<Result> =
+  | { deadline: 'completed'; elapsedMs: number; value: Result }
   | { deadline: 'expired'; elapsedMs: number };
 
-export function runCleanup(cleanup: () => void | Promise<void>) {
+/**
+ * Schedules cleanup without delaying the lookup or propagating cleanup errors.
+ * @param cleanup - The operation to release invocation resources.
+ */
+export function runCleanup(cleanup: () => void | Promise<void>): void {
   void Promise.resolve().then(cleanup).catch(() => {});
 }
 
-export async function runWithinBudget<T>(
+/**
+ * Executes work within a shared deadline and closes invocation resources.
+ * @param deadlineMs - Maximum execution time in milliseconds.
+ * @param work - The operation receiving the execution budget.
+ * @returns The completed result or an expired deadline outcome.
+ */
+export async function runWithinBudget<Result>(
   deadlineMs: number,
-  work: (budget: ExecutionBudget) => Promise<T>,
-): Promise<Outcome<T>> {
+  work: (budget: ExecutionBudget) => Promise<Result>,
+): Promise<Outcome<Result>> {
   if (!Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 2_147_483_647) {
     throw new RangeError('invalid-deadline');
   }
@@ -31,7 +41,7 @@ export async function runWithinBudget<T>(
   const controller = typeof AbortController === 'function' ? new AbortController() : undefined;
   const cleanups = new Set<() => void | Promise<void>>();
   let closed = false;
-  const isActive = () => !closed && Date.now() - started < deadlineMs;
+  const isActive = (): boolean => !closed && Date.now() - started < deadlineMs;
   const budget: ExecutionBudget = {
     signal: controller?.signal,
     isActive,
