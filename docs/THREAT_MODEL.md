@@ -1,8 +1,8 @@
 # Threat model
 
-**Status: Planned controls.** The primary asset is the correctness of an address presented to a user as the recipient for a `.gl1` name. Reverse names also affect how users identify an address. Lookup data and the integrity of the released bundle are additional assets.
+**Status: Resolver controls implemented; remaining verification and release controls pending.** The primary asset is the correctness of an address presented to a user as the recipient for a `.gl1` name. Reverse names also affect how users identify an address. Lookup data and the integrity of the released bundle are additional assets.
 
-| Threat | Planned control | Residual exposure |
+| Threat | Control | Residual exposure |
 | --- | --- | --- |
 | Wrong network, spoofed namespace or malformed inputs | Require exact CAIP-2 and RPC chain IDs, canonical lowercase `.gl1` names or exact nonzero EVM addresses, and one lookup direction per request. | Names with similar-looking ASCII characters can still be confused. |
 | Stale state, reorgs or disagreement | Bound head skew and block age. Require an agreed block hash and timestamp, EIP-1898 reads, and a canonical-height recheck before returning. | A reorg or registry update can occur after the final check. The clock and each RPC's canonicality claims affect freshness. MetaMask can reuse an earlier recipient from its [forward cache](ARCHITECTURE.md#metamask-forward-cache-and-recipient-freshness) without a new Snap invocation. |

@@ -8,7 +8,7 @@ Native reverse dispatch in Flask remains unverified. npm publication and MetaMas
 
 - [Production Helyx Names website](https://helyxnames.helyxlab.workers.dev)
 - [Existing Helyx Names source at v1.0.0](https://github.com/HelyxLab/helyx-names/tree/131e318)
-- [Planned Snap repository](https://github.com/HelyxLab/helyx-names-snap)
+- [Helyx Names Snap repository](https://github.com/HelyxLab/helyx-names-snap)
 
 ## Project documents
 

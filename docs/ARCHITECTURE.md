@@ -1,6 +1,6 @@
 # Architecture
 
-**Status: M8.4.7 functional review and native forward validation complete.** Native reverse dispatch remains unverified. The contract configuration below matches the pinned Helyx Names source.
+**Status: M8.4.8 functional demonstration and native forward validation complete.** Native reverse dispatch remains unverified. The contract configuration below matches the pinned Helyx Names source.
 
 The earlier Flask prototype confirmed historical RPC and runtime digest checks, abort reason propagation, and the synthetic deadline fixture. Its probes remain available to standalone tests and the diagnostic abort function is excluded from the functional bundle. The functional handler invokes only the verified lookup path. The November 27, 2026 Brave and Flask run verified native forward display, negative filtering, cache reuse and expiry, and fail-closed behavior when one RPC was blocked. Native reverse dispatch, underlying transport cancellation under a real stall, orphan-block canonicality, and provider independence remain open. [Manual validation](FLASK_PROTOTYPE.md#m847-manual-brave-and-flask-validation)
 
@@ -62,7 +62,7 @@ Bound request count and enforce a per-method response byte cap on actual decoded
 | Block number and timestamp | Canonical RPC quantities up to 64 bits |
 | Requests to select and recheck | At most 8 across the two providers |
 
-Freshness uses the local wall clock at whole-second precision. Thresholds are inclusive and provisional pending repeated measurements. The verifier returns the checked header, an EIP-1898 `{ blockHash, requireCanonical: true }` reference, and a recheck bound to that header. Rechecking validates the selected block’s freshness before fetching its height from both providers, then validates freshness and compares both replies with the original. The eventual resolver must call this recheck after its contract reads and immediately before returning a result. Agreement expresses both providers’ reported view at the check and offers no finality guarantee. Canonicality enforcement for a known orphan remains unverified.
+Freshness uses the local wall clock at whole-second precision. Thresholds are inclusive and provisional pending repeated measurements. The verifier returns the checked header, an EIP-1898 `{ blockHash, requireCanonical: true }` reference, and a recheck bound to that header. Rechecking validates the selected block’s freshness before fetching its height from both providers, then validates freshness and compares both replies with the original. The implemented resolver calls this recheck after its contract reads and before returning a verified result. Agreement expresses both providers’ reported view at the check and offers no finality guarantee. Canonicality enforcement for a known orphan remains unverified.
 
 ## Registry ABI codec
 

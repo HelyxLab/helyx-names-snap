@@ -1,6 +1,6 @@
 # Test plan
 
-**Status: Planned.** Record the commit, toolchain, browser and extension versions, date, cases and outcomes when tests run. Use public or synthetic inputs and exclude sensitive lookup data from artifacts.
+**Status: Automated validation and native forward demonstration complete; remaining integration and release checks pending.** Record the commit, toolchain, browser and extension versions, date, cases and outcomes when tests run. Use public or synthetic inputs and exclude sensitive lookup data from artifacts.
 
 ## M8.3 completion and M8.4 follow-up
 
