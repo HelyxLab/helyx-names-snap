@@ -1,16 +1,14 @@
-# Release Security Review
+# Release security review
 
 Review date: 2026-11-29.
 
 Candidate version: 0.1.0.
 
-Status: Independent security review completed.
-npm publication and published-package Flask validation completed.
-External review and approval remain pending.
+The independent security review, npm publication and published-package Flask validation are complete. Version `0.1.0` was submitted for MetaMask allowlisting on November 29, 2026 (Brazil local date). MetaMask review and allowlisting remain pending.
+
+This record preserves the original review decisions and subsequent release evidence.
 
 ## Final independent review
-
-Review milestone: M8.6.6.
 
 Reviewed candidate:
 `58415c3ee9a056f88d54dcc4201fa9820cf508c0`
@@ -24,7 +22,7 @@ Reviewed candidate:
 No new exploitable weakness or resolver defect was confirmed.
 No resolver, permission or dependency changes were recommended.
 
-The submission verdict at M8.6.6 reflected outstanding publication and
+The submission verdict at the time of the independent review reflected outstanding publication and
 operational prerequisites rather than a confirmed code defect. The original
 verdicts above are preserved; subsequent release evidence is recorded below.
 
@@ -238,7 +236,6 @@ the final publishable archive. See the published package record below.
 
 ## Subsequent functional validation
 
-Milestone: M8.6.7.
 Validation date: 2026-11-29.
 
 Following the independent review, additional read-only mainnet
@@ -267,7 +264,9 @@ The evidence is documented in
 These subsequent exercises do not constitute an independent
 external security certification or official MetaMask approval.
 
-## Published package record (M8.7.3 and M8.7.4)
+<a name="published-package-record-m873-and-m874"></a>
+
+## Published package record
 
 Publication and validation date: November 29, 2026 (Brazil local date;
 November 30 UTC).
@@ -326,10 +325,12 @@ are separate from the Snap's own storage and logging behavior.
 - Published npm documentation rendering remains unverified.
 - Underlying transport cancellation during a real stall remains unverified.
 - Canonicality rejection of a known orphan block remains unverified.
-- External approval requirements must be reconfirmed before submission.
+- The review outcome and any additional requirements from MetaMask remain pending.
 - Acceptance of residual scanner findings by MetaMask is not guaranteed.
 
-## Release gates
+## Release preparation record
+
+The following checklist records the original release preparation state, including items not yet recorded as complete at that checkpoint. Unchecked items in this historical record do not imply that the submission has not occurred.
 
 - [x] Independent incremental security review.
 - [x] Independent review of residual dependency and scanner findings.
@@ -348,6 +349,15 @@ are separate from the Snap's own storage and logging behavior.
 - [ ] Obtain explicit submission authorization.
 - [ ] Obtain MetaMask reviewer acceptance and allowlisting.
 - [ ] Validate the allowlisted release in standard desktop MetaMask.
+
+## Current review status
+
+- [x] Publish and validate version `0.1.0` in MetaMask Flask.
+- [x] Submit the published version for MetaMask allowlisting.
+- [ ] Obtain MetaMask reviewer acceptance and allowlisting.
+- [ ] Validate the allowlisted version in standard desktop MetaMask.
+
+See the [approval checklist](APPROVAL_CHECKLIST.md) for the current follow-up and historical submission requirements. The original verdicts, scanner findings and artifact integrity records above remain unchanged.
 
 See also:
 

@@ -1,16 +1,20 @@
 # Flask validation and prototype history
 
-The M8.4.6 build exposes verified `onNameLookup` on `eip155:29`. It requests the `gl1` TLD matcher and network access. The functional handler returns only verified results or `null` and emits no lookup logs. The earlier prototype evidence below applies to the separate compatibility probes.
+The functional Snap exposes verified `onNameLookup` on `eip155:29`. It requests the `gl1` TLD matcher and network access. The functional handler returns only verified results or `null` and emits no lookup logs. The earlier prototype evidence below applies to the separate compatibility probes.
 
-## M8.3 completion evidence
+<a name="m83-completion-evidence"></a>
+
+## Initial compatibility validation
 
 **Complete on November 27, 2026.** Manual validation used Ubuntu Desktop x86_64, Brave `1.100.58` (Chromium `158.0.8127.42`), MetaMask Flask `13.59.0-flask.0`, Snaps SDK `13.0.0`, and Snap `0.1.0`.
 
 Local installation and forward `.gl1` dispatch on `eip155:29` succeeded. The negative controls produced no dispatch for `.eth` on Genesis L1 or `.gl1` on Ethereum. Four revised runs completed in **4,040, 4,034, 3,646, and 3,648 ms** under the five-second diagnostic budget. Every reported check passed, including both RPCs’ historical EIP-1898 and runtime digest checks, encoding, SHA-256, `fetchAbort: "reason-matched"`, and `deadlineFixture: "pass"`.
 
-At the M8.3 checkpoint, native reverse dispatch, underlying transport cancellation, and `requireCanonical` enforcement on a known orphan block were unverified. The returned abort reason confirms the rejection seen by the Snap, and the synthetic fixture confirms that the shared budget rejects a late continuation. The historical EIP-1898 probes cover block selection and unknown-hash rejection. These results leave production execution limits and recent mainnet verification to M8.4.
+At this initial compatibility checkpoint, native reverse dispatch, underlying transport cancellation, and `requireCanonical` enforcement on a known orphan block were unverified. The returned abort reason confirms the rejection seen by the Snap, and the synthetic fixture confirms that the shared budget rejects a late continuation. The historical EIP-1898 probes cover block selection and unknown-hash rejection. These results leave production execution limits and recent mainnet verification to subsequent resolver development.
 
-## M8.3.7 investigation
+<a name="m837-investigation"></a>
+
+## Runtime and dispatch investigation
 
 **Reverse lookup.** The documented `onNameLookup` contract accepts either `domain` or `address`. MetaMask's example handles both. In the inspected extension revision, the send recipient validator handles a valid literal EVM address directly and only sends resolvable names down the name validation path. The domain lookup selects Snaps by CAIP-2 chain and then matches the domain against TLDs or schemes. It sends `{ domain, chainId }` and reads `resolvedAddresses`. Omitting the matcher would expand forward domain dispatch on Genesis L1 while leaving the literal address path intact. The baseline keeps the matcher. A comparison would be informative if a specific extension build or wallet surface can first be shown to attempt reverse dispatch. [Entry points](https://docs.metamask.com/snaps/reference/entry-points/#onnamelookup) · [Permissions](https://docs.metamask.com/snaps/reference/permissions/#endowmentname-lookup) · [Example Snap](https://github.com/MetaMask/snaps/blob/4b58101db85df539d202ee67104655ddf690c782/packages/examples/packages/name-lookup/src/index.ts#L13-L22) · [Send recipient validator](https://github.com/MetaMask/metamask-extension/blob/9e7d561a63cde2640c167b6b319419619a3f8ae7/ui/pages/confirmations/hooks/send/useRecipientValidation.ts#L44-L80) · [Domain dispatch](https://github.com/MetaMask/metamask-extension/blob/9e7d561a63cde2640c167b6b319419619a3f8ae7/ui/ducks/domains.js#L145-L208)
 
@@ -20,9 +24,9 @@ At the M8.3 checkpoint, native reverse dispatch, underlying transport cancellati
 
 ## Build and verify
 
-The M8.4.1 manual Flask retest passed all reported checks in **4,040 ms**. That retest covered the shared RPC and execution-budget foundation with the historical fixtures. It preceded the M8.4.2 recent-block checks.
+The manual transport and execution-budget retest in Flask passed all reported checks in **4,040 ms**. That retest covered the shared RPC and execution-budget foundation with the historical fixtures. It preceded the recent-block checks.
 
-The M8.4.2 manual Flask retest passed all reported checks, including recent common block selection and recheck, in **4,020 ms**. This validates the diagnostic path. The M8.4.3 codec is exercised by automated vectors, and the Flask handler uses its input validators.
+The manual recent-block retest in Flask passed all reported checks, including recent common block selection and recheck, in **4,020 ms**. This validates the diagnostic path. The registry ABI codec is exercised by automated vectors, and the Flask handler uses its input validators.
 
 Use Node.js 22 or later. From the repository root, run:
 
@@ -38,7 +42,9 @@ npm run serve
 
 The locked development dependencies are MetaMask Snaps CLI `8.4.1`, MetaMask Snaps SDK `13.0.0` and TypeScript `5.9.3`. The lockfile marks `@swc/core@1.11.31` as the sole dependency with an install hook. Its postinstall validates the native binding and can attempt a Wasm fallback download. Validation on Linux used the locked native optional dependency with lifecycle scripts disabled. [Snaps CLI](https://docs.metamask.com/snaps/reference/cli/)
 
-## M8.4.7 manual Brave and Flask validation
+<a name="m847-manual-brave-and-flask-validation"></a>
+
+## Manual forward validation
 
 On November 27, 2026, the functional handler resolved `helyx.gl1`, `lucas.gl1`, and `helyxlab.gl1` in the native recipient field. Brave and Flask displayed **Address resolved via Helyx Names**. An unresolved name produced no Helyx Names recipient. The negative chain and TLD controls passed.
 
@@ -50,9 +56,11 @@ On November 27, 2026, the functional handler resolved `helyx.gl1`, `lucas.gl1`, 
 | Vicky blocked | Resolution failed closed |
 | Vicky unblocked and cached miss expired | Resolution recovered |
 
-This run verified native forward behavior and the wallet cache. At the M8.4.7 checkpoint, native reverse dispatch, underlying transport cancellation during a real stall, orphan-block canonicality, and provider independence remained unresolved. The supplied icon was integrated after this reported run. Its in-wallet appearance was subsequently verified on a fresh local installation.
+This run verified native forward behavior and the wallet cache. At this forward validation checkpoint, native reverse dispatch, underlying transport cancellation during a real stall, orphan-block canonicality, and underlying RPC infrastructure separation remained unverified. The supplied icon was integrated after this reported run. Its in-wallet appearance was subsequently verified on a fresh local installation.
 
-## M8.4.8 functional demonstration
+<a name="m848-functional-demonstration"></a>
+
+## Initial functional demonstration
 
 Completed on November 27, 2026.
 
@@ -82,11 +90,13 @@ TypeScript checking, build, manifest validation, and SES evaluation.
 Native reverse dispatch had not yet been verified in the wallet interface at this checkpoint.
 The reverse resolver and handler are already implemented and tested.
 Transport cancellation during a real stall, orphan-block canonicality,
-and provider independence remain open.
+and underlying RPC infrastructure separation remained unverified at that point.
 
 This demonstration is functional evidence, not an independent security audit.
 
-## M8.6.7 native reverse lookup validation
+<a name="m867-native-reverse-lookup-validation"></a>
+
+## Native reverse lookup validation
 
 Completed on November 29, 2026.
 

@@ -1,154 +1,135 @@
-# Functional Demonstration
+# Functional demonstration
 
-Version: 0.1.0.
+Helyx Names Snap brings verified `.gl1` name resolution to the native MetaMask interface on Genesis L1.
+
+These demonstrations show version `0.1.0` in MetaMask Flask using live mainnet data.
 
 ## Environment
 
-- Genesis L1 mainnet (eip155:29).
+- Genesis L1 mainnet (`eip155:29`).
 - Brave with MetaMask Flask.
 - Isolated development profiles and unfunded test accounts.
-- Private Helyx Names frontend integration.
-- Local Snap installation for the original demonstrations.
-- Published npm installation via Snap Install Tester for M8.7.4.
-- No transaction signing or submission.
+- Local and published npm installations.
 
-## Evidence
+The demonstrations were conducted on November 27 and 29, 2026. No transaction was signed or submitted.
 
-Functional demonstrations conducted on November 27 and 29, 2026,
-cover native forward and reverse name resolution in MetaMask Flask.
+## Installation and permissions
 
-The evidence consists of sixteen screenshots and two video recordings,
-with both original recordings and converted MP4 copies preserved.
-Ten screenshots and both recordings cover the local demonstrations;
-six screenshots cover the published npm package.
+The published Snap was installed using Snap Install Tester.
 
-### Screenshots
+MetaMask displays the Helyx Names identity, version and two requested permissions: name lookup and network access.
 
-| File | Evidence |
+<details>
+<summary>Installation and Snap management</summary>
+
+![Installation and permissions](media/installation.png)
+
+![Snap identity, version and permissions](media/snap-management.png)
+
+</details>
+
+## Forward resolution
+
+Enter a registered `.gl1` name in the MetaMask recipient field.
+
+For `helyx.gl1`, MetaMask displays the resolved address with the attribution **Address resolved via Helyx Names**.
+
+An unregistered name produces no Helyx Names recipient.
+
+<details>
+<summary>Successful and unresolved name lookups</summary>
+
+![Successful forward resolution](media/forward-resolution.png)
+
+![Unregistered name](media/unresolved-name.png)
+
+</details>
+
+## Reverse resolution
+
+Open the native MetaMask address details dialog and select the Nickname field.
+
+For the demonstrated address with a valid Primary Name, MetaMask displays the suggestion `helyx.gl1` with the attribution **Proposed by Helyx Names**.
+
+The suggested name can be saved through MetaMask's own contact interface.
+
+An address without a Primary Name produces no Helyx Names suggestion.
+
+<details>
+<summary>Successful reverse lookup and absence of a Primary Name</summary>
+
+![Successful reverse resolution](media/reverse-resolution.png)
+
+![Address without a Primary Name](media/no-primary-name.png)
+
+</details>
+
+## Demonstration videos
+
+Watch Helyx Names Snap in action:
+
+- [Forward resolution](https://youtu.be/yarsdXaCEKo) — 1 min 44 sec.
+- [Reverse resolution](https://youtu.be/hApljicp8ro) — 54 sec.
+
+The recordings demonstrate the local Snap and the private Helyx Names website integration. The screenshots above document the published npm package.
+
+Both videos are available on YouTube. The original recordings and converted MP4 files are preserved in the evidence archive.
+
+## Validation
+
+On November 29, 2026, all four read-only mainnet smoke tests passed.
+
+| Lookup | Result |
 | --- | --- |
-| 01-snap-management.png | Snap identity and management |
-| 02-forward-helyx.png | Successful forward lookup of helyx.gl1 |
-| 03-forward-lucas.png | Successful forward lookup of lucas.gl1 |
-| 04-forward-helyxlab.png | Successful forward lookup of helyxlab.gl1 |
-| 05-unresolved-name.png | Unregistered name |
-| 06-reverse-address-input.png | EVM address entered as recipient |
-| 07-reverse-recipient-review.png | Clickable recipient address |
-| 08-reverse-name-details.png | Native address details dialog |
-| 09-reverse-helyx-suggestion.png | Reverse lookup attributed to Helyx Names |
-| 10-reverse-no-primary.png | Address without a Primary Name |
-| 11-npm-install-permissions.png | Published package installation and permissions |
-| 12-npm-snap-management.png | Published Snap identity, version and settings |
-| 13-npm-forward-helyx.png | Published Snap forward lookup of helyx.gl1 |
-| 14-npm-forward-unresolved.png | Published Snap negative forward lookup |
-| 15-npm-reverse-helyx.png | Published Snap reverse suggestion and attribution |
-| 16-npm-reverse-no-primary.png | Published Snap negative reverse lookup |
+| Forward: registered name | Pass |
+| Forward: unregistered name | Pass |
+| Reverse: registered Primary Name | Pass |
+| Reverse: no Primary Name | Pass |
 
-### Forward resolution video
+The exact published [npm package](https://www.npmjs.com/package/helyx-names-snap/v/0.1.0) was subsequently installed and validated in MetaMask Flask.
 
-File: helyx-names-snap-demo-0.1.0.mp4
+Installation, identity, version, permissions and native positive and negative lookup cases passed.
 
-| Approximate timestamp | Evidence |
-| --- | --- |
-| 00:08 | Connection request |
-| 00:14 | Installation completed |
-| 00:26 | Snap identity, version and permissions |
-| 00:34 | Snap management |
-| 00:54 | helyx.gl1 resolved |
-| 01:10 | lucas.gl1 resolved |
-| 01:24 | helyxlab.gl1 resolved |
-| 01:36 | helyx-test-27112026.gl1 unresolved |
-| 01:43 | Return to wallet home |
-
-### Reverse resolution video
-
-File: helyx-names-snap-reverse-demo-0.1.0.mp4
-
-The recording demonstrates native reverse name resolution
-through the MetaMask address details dialog.
-
-The EVM address associated with helyx.gl1 produces the
-following native suggestion:
-
-- Maybe: helyx.gl1
-- Proposed by Helyx Names
-
-The recording also demonstrates the selection of the suggested
-name and its subsequent appearance in the MetaMask contact list.
-
-A separate screenshot documents the negative reverse lookup
-for an address without a Primary Name.
-
-No transaction was signed or submitted.
-
-## Video properties
-
-| Property | Forward demonstration | Reverse demonstration |
-| --- | --- | --- |
-| Duration | Approximately 104 seconds | Approximately 54 seconds |
-| Resolution | 1850 x 1046 | 1860 x 1052 |
-| Original format | WebM | WebM |
-| Converted format | MP4 (H.264) | MP4 (H.264) |
-| Audio | None | None |
-
-- Original recordings preserved without modification.
-- Converted videos passed complete decoding validation.
-- Visual review performed on sampled frames.
-
-## Mainnet validation
-
-Additional read-only mainnet smoke tests completed successfully
-on November 29, 2026.
-
-| Test | Result |
-| --- | --- |
-| Forward lookup: registered name | PASS |
-| Forward lookup: unregistered name | PASS |
-| Reverse lookup: Primary Name | PASS |
-| Reverse lookup: no Primary Name | PASS |
-
-All four tests passed using live Genesis L1 RPC endpoints.
-
-## Published package validation (M8.7.4)
-
-On November 29, 2026 (Brazil local date), the published
-[`helyx-names-snap@0.1.0`](https://www.npmjs.com/package/helyx-names-snap/v/0.1.0) was installed in Brave
-with MetaMask Flask using Snap Install Tester (`npm:helyx-names-snap`,
-version `0.1.0`). The registry tarball matched the authorized local
-archive byte for byte by SHA-256.
-
-| Validation | Observed result |
-| --- | --- |
-| Installation and activation | PASS |
-| Name, icon, version, description and permissions | PASS |
-| Forward lookup of helyx.gl1 | Address resolved via Helyx Names |
-| Unregistered name | No Helyx Names address result |
-| Reverse lookup of registered Primary Name | Maybe: helyx.gl1; Proposed by Helyx Names |
-| Address without a Primary Name | No Helyx Names suggestion |
-
-The positive reverse case was exercised without relying on the
-previously saved contact. No transaction was signed or submitted.
-Screenshots 11 through 16 document this validation. The two videos
-remain recordings of the earlier local installation, not the npm installation.
+The positive reverse lookup was exercised without relying on a previously saved contact.
 
 ## Scope and limitations
 
-The demonstrations confirm native forward and reverse name
-resolution in MetaMask Flask, including the attribution of
-resolved names and addresses to Helyx Names.
+These demonstrations establish functional behavior in MetaMask Flask.
 
-The private frontend installation flow and native contact
-integration were also demonstrated.
+They do not establish standard MetaMask compatibility, mobile compatibility, allowlisting or official approval.
 
-The demonstrations do not establish standard MetaMask
-compatibility, mobile compatibility, allowlisting or
-official approval.
-
-Media files are retained separately from the source repository
-and excluded from the npm package.
+See the [architecture](ARCHITECTURE.md) and [release security review](RELEASE_SECURITY_REVIEW.md) for verification controls and remaining limitations.
 
 ## Evidence integrity
 
-All 20 evidence files passed SHA-256 verification.
+The original evidence archive contains sixteen screenshots, two original video recordings and two converted MP4 files.
+
+All 20 files passed SHA-256 verification.
+
+The presentation images are cropped copies of the original published-package screenshots. Browser controls and surrounding areas have been removed for clarity. The original evidence remains unchanged.
+
+Checksums for the presentation images are recorded separately in [media/SHA256SUMS](media/SHA256SUMS).
+
+<details>
+<summary>Presentation image sources</summary>
+
+| Presentation image | Original screenshot |
+| --- | --- |
+| installation.png | 11-npm-install-permissions.png |
+| snap-management.png | 12-npm-snap-management.png |
+| forward-resolution.png | 13-npm-forward-helyx.png |
+| unresolved-name.png | 14-npm-forward-unresolved.png |
+| reverse-resolution.png | 15-npm-reverse-helyx.png |
+| no-primary-name.png | 16-npm-reverse-no-primary.png |
+| readme-forward-resolution.png | 13-npm-forward-helyx.png |
+| readme-reverse-resolution.png | 15-npm-reverse-helyx.png |
+
+The README presentation images use tighter crops of the successful forward and reverse lookups.
+
+</details>
+
+<details>
+<summary>Original evidence filenames and SHA-256 checksums</summary>
 
 SHA-256 checksums:
 
@@ -173,8 +154,12 @@ SHA-256 checksums:
     312d522781bb6cb6f407872bd407c6a953c866edcb4b4ef2ae1b2ab05d3ae6f4  screenshots/15-npm-reverse-helyx.png
     903849e63f20b55a25c3adac99a7241070732eca6cba7465214c3f083da5a4c6  screenshots/16-npm-reverse-no-primary.png
 
-See also:
+</details>
 
-- [Flask validation](FLASK_PROTOTYPE.md)
+## Further reading
+
+- [Flask validation history](FLASK_PROTOTYPE.md)
 - [Release security review](RELEASE_SECURITY_REVIEW.md)
+- [Test plan](TEST_PLAN.md)
 - [Approval checklist](APPROVAL_CHECKLIST.md)
+- [Original demonstration record](https://github.com/HelyxLab/helyx-names-snap/blob/898bae3/docs/DEMONSTRATION.md)

@@ -1,6 +1,6 @@
 # Privacy
 
-**Status: M8.4.6 handler data flow.** The functional `onNameLookup` handler uses the verified resolvers.
+Helyx Names Snap performs read-only name resolution on Genesis L1. This document describes the data exchanged during a lookup and how it is handled by the Snap, RPC providers and MetaMask.
 
 The separate compatibility tests use fixed historical fixtures and block queries. Live wallet lookups do not run those probes. The functional Snap emits no lookup or error logs.
 

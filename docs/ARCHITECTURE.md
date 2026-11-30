@@ -1,8 +1,12 @@
 # Architecture
 
-**Status: M8.6 release preparation complete. Native forward and reverse lookup demonstrated in MetaMask Flask.** The contract configuration below matches the pinned Helyx Names source.
+Helyx Names Snap is a read-only TypeScript Snap that provides verified forward and reverse `.gl1` name resolution on Genesis L1.
 
-The earlier Flask prototype confirmed historical RPC and runtime digest checks, abort reason propagation, and the synthetic deadline fixture. Its probes remain available to standalone tests and the diagnostic abort function is excluded from the functional bundle. The functional handler invokes only the verified lookup path. The November 27, 2026 Brave and Flask run verified native forward display, negative filtering, cache reuse and expiry, and fail-closed behavior when one RPC was blocked. The November 29, 2026 demonstration also verified native reverse name suggestions and contact integration. Underlying transport cancellation under a real stall, orphan-block canonicality, and provider independence remain open. [Manual validation](FLASK_PROTOTYPE.md#m847-manual-brave-and-flask-validation)
+The resolver requires agreement between two independently operated RPC endpoints at a recent common block. Registry runtime verification, pinned contract reads and final canonical rechecks are required before returning a result.
+
+The functional handler invokes only the verified lookup path. Historical compatibility probes remain separate from the production bundle.
+
+Native forward and reverse resolution have been demonstrated in MetaMask Flask. See the [Flask validation history](FLASK_PROTOTYPE.md), [functional demonstration](DEMONSTRATION.md) and [release security review](RELEASE_SECURITY_REVIEW.md) for recorded results and remaining limitations.
 
 ## Registry configuration
 
@@ -31,7 +35,7 @@ SDK 13.0.0 defines `DomainLookupResult` for a forward lookup and `AddressLookupR
 
 Flask `13.59.0-flask.0` keeps an in-memory forward cache keyed by domain and CAIP-2 chain. It keeps up to 100 entries and reuses them for 60 seconds after lookup completion, including empty result arrays. A cache hit returns before Snap permission filtering or dispatch. The SDK provides no TTL or cache-invalidation field in the lookup response. This source covers forward dispatch. The release's send validator handles literal EVM addresses directly. [Flask cache read and dispatch](https://github.com/MetaMask/metamask-extension/blob/v13.59.0-flask.0/ui/ducks/domains.js#L102-L193) · [Cache population](https://github.com/MetaMask/metamask-extension/blob/v13.59.0-flask.0/ui/ducks/domains.js#L195-L234) · [Send recipient validator](https://github.com/MetaMask/metamask-extension/blob/v13.59.0-flask.0/ui/pages/confirmations/hooks/send/useRecipientValidation.ts#L44-L80)
 
-The Snap's freshness limit and final recheck apply when the handler runs. A wallet cache hit can reuse the earlier recipient for nearly another minute while a registry record changes, expires, or is affected by a reorg. A cached miss can temporarily hide a newly available record. Cache expiry permits the next lookup to run. It does not schedule revalidation of an address already displayed in send or review. Manual testing observed zero Snap requests on a cached repeat and 12 new requests after expiry and re-entry. Verify the displayed recipient before approving a transaction. [Flask cache source](https://github.com/MetaMask/metamask-extension/blob/v13.59.0-flask.0/ui/ducks/domains.js#L127-L143) · [Manual validation](FLASK_PROTOTYPE.md#m847-manual-brave-and-flask-validation)
+The Snap's freshness limit and final recheck apply when the handler runs. A wallet cache hit can reuse the earlier recipient for nearly another minute while a registry record changes, expires, or is affected by a reorg. A cached miss can temporarily hide a newly available record. Cache expiry permits the next lookup to run. It does not schedule revalidation of an address already displayed in send or review. Manual testing observed zero Snap requests on a cached repeat and 12 new requests after expiry and re-entry. Verify the displayed recipient before approving a transaction. [Flask cache source](https://github.com/MetaMask/metamask-extension/blob/v13.59.0-flask.0/ui/ducks/domains.js#L127-L143) · [Manual validation](FLASK_PROTOTYPE.md#manual-forward-validation)
 
 ## MetaMask native reverse lookup
 
@@ -68,13 +72,13 @@ Bound request count and enforce a per-method response byte cap on actual decoded
 - `src/execution-budget.ts` runs a complete invocation against one timer and elapsed-time guard. An expired invocation yields no value. Closing the budget signals abort where available and schedules reader cleanup without waiting. Recheck the budget after asynchronous work before using a result or issuing a follow-up. The timer depends on the Snap event loop, and transport cancellation depends on the host.
 - `src/rpc.ts` provides one client per invocation. Both endpoint labels share a request counter and numeric request IDs. The client enforces the fixed endpoints, read-method allowlist and canonical block-hash references for code and call requests. Fetch omits credentials and rejects redirects. There are no retries or endpoint fallbacks. The transport emits only fixed error codes and never logs request or response data.
 - The client counts actual streamed bytes before strict UTF-8 decoding and JSON parsing. Caps are 2 KiB for chain ID and call responses and 64 KiB for headers and runtime code. It requires the matching numeric ID, exactly one result or error, and method-specific result shapes. Headers expose only checked number, timestamp, hash and parent hash fields. [JSON-RPC 2.0](https://www.jsonrpc.org/specification) · [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898)
-- The standalone diagnostic uses one five-second budget and a 25-request cap across the historical and recent-block probes. The prototype's M8.4.2 manual Flask retest passed all reported checks in 4,020 ms. Measure the functional lookup paths separately in Flask.
+- The standalone diagnostic uses one five-second budget and a 25-request cap across the historical and recent-block probes. The prototype's recent-block validation in Flask passed all reported checks in 4,020 ms. Measure the functional lookup paths separately in Flask.
 
 ## Recent common block selection and recheck
 
 `src/common-block.ts` verifies both chain IDs before reading latest headers, requests the lower height from both providers, and requires agreement on height, hash, parent hash, and timestamp. Every head already at that height must match the numbered header. The higher head must be at least as recent as the selected block. If it is exactly one block higher, its parent hash must match the selected hash. Conflicts fail at the chosen height.
 
-| Bound | M8.4.2 policy |
+| Parameter | Limit |
 | --- | --- |
 | Difference in latest heights | At most 8 blocks |
 | Age of latest and selected headers | At most 60 seconds |
@@ -110,6 +114,6 @@ Use the [Helyx Names v1.0.0 source at 131e318](https://github.com/HelyxLab/helyx
 - Preserve the semantics in `contracts/src/GL1Names.sol`. Forward resolution returns zero for an unset, missing or expired record. The contract treats a record as expired when the selected block timestamp exceeds expiry. Reverse resolution returns a selected active primary name only while it points to the account, and otherwise returns an empty string.
 - Preserve MIT notices and record the source path and revision for each port. Use upstream fixtures listed in the [test plan](TEST_PLAN.md).
 
-## Original Flask compatibility requirements
+## Historical compatibility requirements
 
 Prove custom-chain dispatch and test `fetch` with both endpoints, CORS, bounded body reads, cancellation, timers, SHA-256 via `SubtleCrypto`, and text encoding inside the actual Snap sandbox. Measure the wallet interaction and host timeout before choosing the shorter Snap deadline and exact body, head-skew and freshness limits. MetaMask documents supported globals and configurable handler timeouts. These requirements guided the original compatibility investigation. Subsequent results and remaining limitations are recorded in the [Flask validation history](FLASK_PROTOTYPE.md) and [release security review](RELEASE_SECURITY_REVIEW.md). [Execution environment](https://docs.metamask.com/snaps/learn/about-snaps/execution-environment/) · [Permissions and timeouts](https://docs.metamask.com/snaps/reference/permissions/#snap-defined-timeouts)

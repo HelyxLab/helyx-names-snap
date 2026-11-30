@@ -1,89 +1,67 @@
-# Helyx Names Support
+# Support
 
-Helyx Names is maintained by Helyx.
+Helyx Names Snap is maintained by Helyx.
 
-**Status:** Version 0.1.0 published on npm and validated in MetaMask Flask.
-Standard MetaMask installation remains pending allowlisting.
+## Getting started
 
-## Frequently asked questions
+### What does the Snap do?
 
-### What does Helyx Names do?
-
-Helyx Names resolves .gl1 names to EVM addresses on Genesis L1.
-It also supports verified reverse lookup when MetaMask requests
-address-based name resolution.
+The Snap connects `.gl1` names and EVM addresses on Genesis L1 through native forward and reverse name resolution in MetaMask.
 
 ### How do I install it?
 
-After the Snap is allowlisted, use its official MetaMask Snaps
-Directory listing. Verify the publisher, package name and
-requested permissions before confirming installation.
+Version `0.1.0` is published on npm and has been validated in MetaMask Flask. MetaMask allowlisting is pending.
 
-The published [npm package](https://www.npmjs.com/package/helyx-names-snap/v/0.1.0) is available for developer
-validation in MetaMask Flask via Snap Install Tester. Use Snap ID
-`npm:helyx-names-snap` and version `0.1.0` in an isolated test profile.
-Do not interpret npm availability as approval for standard MetaMask.
-Public installation through the official directory remains pending.
+Developers can use Snap Install Tester in MetaMask Flask with an isolated test profile:
 
-### How do I use it?
+- Snap ID: `npm:helyx-names-snap`
+- Version: `0.1.0`
 
-Select Genesis L1 in a supported MetaMask extension and enter
-a registered .gl1 name in the recipient field.
+[Published npm package](https://www.npmjs.com/package/helyx-names-snap/v/0.1.0)
 
-For reverse lookup, open the native address details dialog
-where available. Selecting the Nickname field can display
-a verified Primary Name attributed to Helyx Names.
+Installation in standard desktop MetaMask depends on allowlisting and subsequent validation. Mobile compatibility remains unverified.
 
-The suggested name can be saved using MetaMask's own contact
-interface.
+### How do I use name resolution?
 
-Always verify the resolved recipient before confirming a
-transaction.
+Select Genesis L1 and enter a registered `.gl1` name in the MetaMask recipient field.
 
-### What does it not do?
+For reverse resolution in MetaMask Flask, open the native address details dialog and select the Nickname field. A verified Primary Name may appear as a suggestion from Helyx Names.
 
-The Snap does not register, renew or transfer names.
-It does not manage accounts, access private keys, sign messages
-or submit transactions.
+You can save the suggested name through MetaMask's own contact interface.
 
-Name management is available through the official
-[Helyx Names website](https://helyxnames.helyxlab.workers.dev).
-
-### What if a name does not resolve?
-
-- Confirm that Genesis L1 is selected.
-- Check the spelling and registration status of the name.
-- Verify its associated EVM address on the Helyx Names website.
-- Try again when network connectivity is available.
-
-The Snap returns no result when verification fails.
-MetaMask may temporarily reuse cached lookup results.
-
-Native forward and reverse lookup have been demonstrated
-in MetaMask Flask.
-
-Standard desktop MetaMask compatibility remains pending
-allowlisting and validation. Mobile compatibility is unverified.
+Always verify the displayed recipient before confirming a transaction.
 
 See the [functional demonstration](DEMONSTRATION.md).
 
-### How do I contact support?
+### Can I register or manage names?
 
-The designated public support channel is
-[GitHub Issues](https://github.com/HelyxLab/helyx-names-snap/issues).
+The Snap is read-only. It does not register, renew or transfer names, manage accounts, access private keys, sign messages or submit transactions.
 
-Include the Snap version, MetaMask version, operating system,
-expected behavior and observed behavior.
+To manage your names, visit the [Helyx Names website](https://helyxnames.helyxlab.workers.dev).
 
-Use public or synthetic examples. Never disclose recovery
-phrases, private keys or sensitive wallet information.
+## Troubleshooting
 
-For potential security vulnerabilities, follow the
-[security policy](../SECURITY.md) instead of opening a public issue.
+If a name does not resolve:
 
-## Additional information
+- Confirm that Genesis L1 is selected.
+- Check the spelling and registration status of the name.
+- Verify its associated address on the Helyx Names website.
+- Check your network connection and try again.
+
+The Snap returns no result when verification fails. MetaMask may temporarily reuse previously cached forward results, including unsuccessful lookups.
+
+## Contact
+
+For questions and general issues, use [GitHub Issues](https://github.com/HelyxLab/helyx-names-snap/issues).
+
+Please include your Snap version, MetaMask version, operating system and a description of the expected and observed behavior.
+
+Use public or synthetic examples. Never share recovery phrases, private keys or sensitive wallet information.
+
+For security vulnerabilities, follow our [security policy](../SECURITY.md) instead of opening a public issue.
+
+## Further reading
 
 - [Privacy](PRIVACY.md)
 - [Architecture](ARCHITECTURE.md)
-- [Security policy](../SECURITY.md)
-- [Official Helyx Names website](https://helyxnames.helyxlab.workers.dev)
+- [Helyx Names](https://helyxnames.helyxlab.workers.dev)

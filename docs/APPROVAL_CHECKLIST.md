@@ -1,8 +1,21 @@
 # MetaMask approval checklist
 
-Version: 0.1.0.
+Version `0.1.0` is published on npm and has been validated in MetaMask Flask. The published version was submitted for MetaMask allowlisting on November 29, 2026 (Brazil local date). Review and allowlisting are pending.
 
-**Status: Published on npm and validated in MetaMask Flask; pending allowlisting.**
+## Current status
+
+- [x] Publish and validate version `0.1.0`.
+- [x] Submit the published version for MetaMask allowlisting.
+- [ ] Address reviewer requests, if any, and obtain required approvals.
+- [ ] Confirm allowlisting of the reviewed version.
+- [ ] Validate the allowlisted version in standard desktop MetaMask.
+- [ ] Obtain authorization for public website integration.
+
+Allowlisting does not imply endorsement or partnership with MetaMask or Consensys. See the [roadmap](../ROADMAP.md) for the planned integration.
+
+## Release and submission preparation record
+
+The sections below preserve the preparation checklist and the completion state recorded before submission. An unchecked historical item means its completion was not recorded in this checklist; it does not establish that the requirement was omitted from the submitted form. The submission itself is recorded above. Individual preparation items must not be treated as verified without supporting evidence.
 
 The requested permissions, `endowment:name-lookup` and
 `endowment:network-access`, are protected under the documented

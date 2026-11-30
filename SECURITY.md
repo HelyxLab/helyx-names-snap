@@ -1,43 +1,31 @@
 # Security policy
 
-**Status:** Pre-release. Public reporting channels must be
-activated and verified before release.
+Helyx maintains Helyx Names Snap and welcomes responsible vulnerability reports.
 
 ## Reporting a vulnerability
 
-The designated private reporting channel is GitHub Private
-Vulnerability Reporting:
+Report security vulnerabilities privately through [GitHub Security Advisories](https://github.com/HelyxLab/helyx-names-snap/security/advisories).
 
-https://github.com/HelyxLab/helyx-names-snap/security/advisories
+Please do not disclose vulnerabilities in public issues.
 
-Do not disclose security vulnerabilities in public issues.
+Potential security issues include incorrect recipient resolution, inconsistent chain reads, unexpected permissions, exposure of lookup data and compromised release artifacts.
 
-Potential security issues include incorrect recipient resolution,
-inconsistent chain reads, unexpected permissions, sensitive
-lookup data exposure and compromised release artifacts.
+Include the affected version or commit, extension version, expected and observed behavior, potential impact and reproduction details using public or synthetic inputs.
 
-Include the affected version or commit, extension version,
-expected and observed results, impact and minimal reproduction
-details using public or synthetic inputs.
-
-Never disclose recovery phrases, private keys or sensitive
-wallet information.
+Never share recovery phrases, private keys or sensitive wallet information.
 
 ## Maintenance and disclosure
 
-Helyx is responsible for reviewing security reports, coordinating
-fixes and documenting affected versions.
+Helyx reviews security reports, coordinates fixes and documents affected versions.
 
-For compromised releases, coordinate with MetaMask on removing
-affected versions from the allowlist and validate replacement
-versions before announcing them.
+If a compromised version is allowlisted, Helyx will coordinate with MetaMask on its removal and validate replacement versions before announcing them.
 
-A separate confidential escalation contact will be supplied
-directly to MetaMask during submission.
+Confidential escalation with MetaMask is handled separately.
 
-Supported release versions will be documented after publication.
+## References
 
-See the [threat model](docs/THREAT_MODEL.md) and
-[approval checklist](docs/APPROVAL_CHECKLIST.md).
+- [Threat model](docs/THREAT_MODEL.md)
+- [Release security review](docs/RELEASE_SECURITY_REVIEW.md)
+- [Privacy](docs/PRIVACY.md)
 
-For general support, see [Support](docs/SUPPORT.md).
+For general questions, see [Support](docs/SUPPORT.md).

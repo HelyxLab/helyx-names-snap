@@ -1,6 +1,6 @@
 # Threat model
 
-**Status: Resolver controls implemented; remaining verification and release controls pending.** The primary asset is the correctness of an address presented to a user as the recipient for a `.gl1` name. Reverse names also affect how users identify an address. Lookup data and the integrity of the released bundle are additional assets.
+The primary asset is the correctness of an address presented to a user as the recipient for a `.gl1` name. Reverse names also affect how users identify an address. Lookup data and the integrity of the released bundle are additional assets.
 
 | Threat | Control | Residual exposure |
 | --- | --- | --- |
@@ -12,6 +12,6 @@
 | Lookup tracking | Use fixed HTTPS destinations, omit credentials, and keep lookups out of persistent storage, logs and telemetry. | Each operator can observe and correlate queries with connection metadata. |
 | Compromised package or dependency | Minimize dependencies, review the lockfile and bundle, verify manifest integrity against the npm artifact and scan with Snapper. | A compromised build or publisher can ship malicious code with matching metadata. |
 
-Two-RPC agreement is a consistency check. It trusts the providers' view of Genesis L1 and performs no cryptographic verification of consensus, headers or state proofs. The configured endpoints are publicly attributed to distinct Genesis L1 validator operators: [FirstTensor](https://firsttensor.com/networks/genesisl1) and [Vicky_Pulsican](https://github.com/VickyPulsican/GenesisL1-Infrastructure). Shared hosting, upstream infrastructure and correlated failures remain unverified.
+Agreement between the two independently operated RPC endpoints is a consistency check. It trusts the providers' view of Genesis L1 and performs no cryptographic verification of consensus, headers or state proofs. The configured endpoints are publicly attributed to distinct Genesis L1 validator operators: [FirstTensor](https://firsttensor.com/networks/genesisl1) and [Vicky_Pulsican](https://github.com/VickyPulsican/GenesisL1-Infrastructure). The endpoints may share hosting or upstream infrastructure, and failures may be correlated.
 
 See [Architecture](ARCHITECTURE.md) for the lookup sequence, [Privacy](PRIVACY.md) for data exposure and [Security policy](../SECURITY.md) for reporting.
