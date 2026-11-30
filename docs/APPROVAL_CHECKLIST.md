@@ -1,6 +1,15 @@
 # MetaMask approval checklist
 
-**Status: Pending.** The target permissions, `endowment:name-lookup` and `endowment:network-access`, are protected under the current documented open-permissions list. Standard extension installation depends on allowlisting the published version. Recheck these requirements and the submission form before release. [Get allowlisted](https://docs.metamask.com/snaps/how-to/get-allowlisted/#open-permissions)
+Version: 0.1.0.
+
+**Status: Pending allowlisting.**
+
+The requested permissions, `endowment:name-lookup` and
+`endowment:network-access`, are protected under the documented
+open-permissions list reviewed on November 29, 2026.
+Standard extension installation requires allowlisting.
+
+[Get allowlisted](https://docs.metamask.com/snaps/how-to/get-allowlisted/)
 
 ## Local release preparation evidence
 
@@ -12,30 +21,147 @@
 - [x] Production dependency audit: zero reported vulnerabilities.
 - [x] Local npm candidate contents and bundle integrity verified.
 - [x] Consolidated security review prepared.
-- [ ] Independent acceptance of proposed residual finding dispositions.
+- [x] Independent review of residual finding dispositions completed.
+- [x] Official requirements and submission form reviewed on November 29, 2026.
 - [ ] Final publishable package verification.
-- [ ] Current official requirements and submission form verification.
+- [ ] MetaMask reviewer acceptance of residual finding dispositions.
 
 See the [release security review](RELEASE_SECURITY_REVIEW.md).
 Local preparation evidence does not establish MetaMask approval.
 
-## Documented prerequisites and submission
+## Functional validation
 
-- [ ] Make the exact Snap source publicly readable and publish the package to the public npm registry. Verify alignment with MetaMask's documented compliance prerequisite. [Get allowlisted](https://docs.metamask.com/snaps/how-to/get-allowlisted/#prerequisites)
-- [ ] Match `package.json` and manifest version and repository metadata. Match the manifest npm package name to `package.json`. Put a valid manifest, bundle and referenced icon in the npm package. Verify `source.shasum` against the exact packaged bundle using the official tooling. [Publish a Snap](https://docs.metamask.com/snaps/how-to/publish-a-snap/) · [Snaps files](https://docs.metamask.com/snaps/learn/about-snaps/files/)
-- [ ] Use **Helyx Names** as the human-readable `proposedName` and in the submission. MetaMask excludes the words MetaMask, Snap, Meta and Mask from the submitted name. The technical project name is `helyx-names-snap`. [Submission requirements](https://docs.metamask.com/snaps/how-to/get-allowlisted/)
-- [ ] Remove console logs, TODO comments, unused permissions and unused methods before submission. Run Snapper and resolve its reported security issues. [Get allowlisted](https://docs.metamask.com/snaps/how-to/get-allowlisted/#prerequisites)
-- [ ] Check the final bundle against the documented approved-auditor trigger for `snap_getBip32Entropy`, `snap_getBip32PublicKey`, `snap_getBip44Entropy`, `snap_getEntropy` or `snap_manageAccounts`. The planned permission set and design exclude those methods. If a trigger applies, supply the approved third-party audit, the audited commit and the commit containing any fixes. Confirm applicability at submission. [Audit criteria](https://docs.metamask.com/snaps/how-to/get-allowlisted/#prerequisites)
-- [ ] Submit the public source and npm URLs, exact version, builder name and URL, short and long descriptions, and a website URL when applicable. Provide a confidential escalation contact and at least one additional public customer support item. Prepare screenshots or promotional images and a demo video of both lookup flows for the form. [Submission requirements](https://docs.metamask.com/snaps/how-to/get-allowlisted/)
-- [ ] Complete MetaMask's official review and obtain at least two approvals. If an audit applies, address all medium-or-higher findings for review. Confirm the version is listed and resubmit each future version through the documented update process. [Review and version updates](https://docs.metamask.com/snaps/how-to/get-allowlisted/)
+- [x] Local Snap installation in MetaMask Flask.
+- [x] Snap identity, icon, version and permissions verified.
+- [x] Native forward lookup of registered names.
+- [x] Native forward lookup of an unregistered name.
+- [x] Native reverse lookup of a registered Primary Name.
+- [x] Native reverse lookup of an address without a Primary Name.
+- [x] Reverse name suggestion attributed to Helyx Names.
+- [x] Integration with native MetaMask contacts.
+- [x] Live mainnet forward and reverse smoke tests: 4 passed.
+- [x] Ten screenshots and two demonstration videos.
+- [x] Original video recordings preserved.
+- [x] SHA-256 verification of all fourteen evidence files.
+- [x] Demonstrations completed without transaction signing or submission.
+
+See the [functional demonstration](DEMONSTRATION.md).
+
+## Publication prerequisites
+
+- [ ] Confirm npm package name eligibility, publisher ownership and authentication requirements.
+- [ ] Confirm applicable publication and review costs before authorization.
+- [ ] Obtain authorization to make the exact release source publicly readable.
+- [ ] Verify legal compliance with the documented prerequisites.
+- [ ] Prepare a separate publishable npm archive from the reviewed candidate.
+- [ ] Verify package name, version, repository metadata, manifest, bundle and referenced icon.
+- [ ] Verify `source.shasum` using the official Snap tooling.
+- [ ] Verify the released bundle requests only the two intended permissions.
+- [ ] Preserve the reviewed RPC restrictions, fail-closed behavior, lookup privacy and absence of persistent recipient storage.
+- [ ] Record source revision, build evidence, dependency review, upstream attribution and final archive integrity.
+- [ ] Keep the registry runtime digest separate from the Snap bundle integrity value.
+- [ ] Obtain explicit authorization for npm publication.
+- [ ] Publish the verified archive to the public npm registry.
+- [ ] Verify the published package contents and integrity.
+
+References:
+
+- [Allowlisting prerequisites](https://docs.metamask.com/snaps/how-to/get-allowlisted/#prerequisites)
+- [Publish a Snap](https://docs.metamask.com/snaps/how-to/publish-a-snap/)
+- [Snaps files](https://docs.metamask.com/snaps/learn/about-snaps/files/)
+
+## Published package validation
+
+- [ ] Install the exact published package version using Snap Install Tester in MetaMask Flask.
+- [ ] Verify installation, display name, icon, version, settings description and permissions.
+- [ ] Verify native forward and reverse lookup behavior.
+- [ ] Confirm public privacy, security and support documentation links resolve.
+
+## Support and security reporting
+
+- [x] Support FAQ prepared.
+- [x] Privacy and security documentation prepared.
+- [ ] Verify public GitHub Issues and FAQ availability.
+- [ ] Activate and verify private vulnerability reporting.
+- [ ] Provide a confidential escalation email directly to MetaMask.
+
+See [support](SUPPORT.md) and the [security policy](../SECURITY.md).
+
+## Official submission requirements
+
+- [x] Human-readable name: Helyx Names.
+- [x] Technical package name: helyx-names-snap.
+- [x] Local SVG icon and wallet presentation verified.
+- [x] Approved third-party audit trigger reviewed.
+
+The reviewed candidate does not request `snap_getBip32Entropy`,
+`snap_getBip32PublicKey`, `snap_getBip44Entropy`,
+`snap_getEntropy` or `snap_manageAccounts`.
+
+The documented approved-auditor requirement is therefore not
+triggered by the reviewed permission set. Reconfirm applicability
+before submission.
+
+- [ ] Recheck the current official requirements and submission form.
+- [ ] Provide the public source URL and npm package URL.
+- [ ] Provide the exact published version.
+- [ ] Finalize the short and long descriptions.
+- [ ] Confirm builder identity, website and project country.
+- [ ] Confirm public support and confidential escalation contact.
+- [ ] Provide the required CLI and published-package validation answers.
+- [ ] Provide residual Snapper dispositions and coverage limitations for review.
+- [ ] Confirm required compliance statements.
+- [ ] Obtain explicit authorization before submitting the form.
+
+References:
+
+- [Official submission form](https://consensys-software.typeform.com/snaps-request)
+- [Submission requirements](https://docs.metamask.com/snaps/how-to/get-allowlisted/#submit-your-snap)
+- [Audit criteria](https://docs.metamask.com/snaps/how-to/get-allowlisted/#prerequisites)
+
+## Optional submission materials
+
+- [x] Forward resolution demonstration video prepared.
+- [x] Reverse resolution demonstration video prepared.
+- [x] Supporting screenshots prepared.
+- [ ] Decide whether to provide a separate Snap website URL.
+- [ ] Decide whether to provide promotional images.
+- [ ] Decide whether to provide reviewer-accessible video URLs.
+
+The reviewed submission form treats promotional images and
+demonstration videos as optional.
+
+If promotional images are supplied, prepare exactly three
+960 x 540 JPG or PNG images, subject to the current form requirements.
+
+Existing screenshots are functional review evidence and are not
+represented as formatted promotional assets.
 
 ## Official design guidance
 
-- [ ] Confirm the final icon in the wallet installation and settings views, and provide meaningful alternative text where an integration renders it. The supplied square SVG is packaged unchanged and passed manifest validation and a 32 px circular-crop preview on light and dark backgrounds. Keep the display name within the recommended 21 characters. [Design guidelines](https://docs.metamask.com/snaps/learn/best-practices/design-guidelines/) · [Publish a Snap](https://docs.metamask.com/snaps/how-to/publish-a-snap/)
+- [x] Square SVG icon validated locally.
+- [x] Circular-crop preview on light and dark backgrounds.
+- [x] Icon verified in Flask installation and settings views.
+- [x] Display name within the recommended 21 characters.
+- [ ] Confirm the final published package presentation.
+- [ ] Preserve meaningful alternative text where the integration renders the icon.
 
-## Internal release criteria
+[Design guidelines](https://docs.metamask.com/snaps/learn/best-practices/design-guidelines/)
 
-- [ ] Verify that the released bundle requests only the two planned permissions. Check its RPC allowlist, fail-closed behavior, lookup privacy and lack of persistent recipient storage.
-- [ ] Record dependency review, upstream attribution, reproducible build evidence, manifest and tarball checks, and passing [test plan](TEST_PLAN.md) results. Keep the registry runtime digest separate from the Snap bundle integrity value.
-- [ ] Confirm package name availability, publisher access, applicable costs, a public support resource and the owner of the private escalation and security reporting channels.
-- [ ] Test the exact allowlisted release in the standard desktop extension before public frontend integration. Use verified platforms in installation instructions. Mobile support, review outcome, timing and publication costs remain unverified.
+## Allowlisting and public integration
+
+- [ ] Complete the official MetaMask review.
+- [ ] Address reviewer requests and applicable audit findings.
+- [ ] Obtain the required review approvals.
+- [ ] Confirm allowlisting of the exact published version.
+- [ ] Validate installation in standard desktop MetaMask.
+- [ ] Validate native forward and reverse lookup in standard desktop MetaMask.
+- [ ] Obtain authorization for public frontend integration.
+
+Use only verified platforms in installation instructions.
+Mobile compatibility, review outcome and review timing remain
+unverified.
+
+Each future version must follow the documented update process.
+
+[Review and version updates](https://docs.metamask.com/snaps/how-to/get-allowlisted/#allowlist-review)

@@ -4,7 +4,39 @@ Review date: 2026-11-29.
 
 Candidate version: 0.1.0.
 
-Status: Pending final independent review and publication authorization.
+Status: Independent security review completed.
+Publication authorization and external approval remain pending.
+
+## Final independent review
+
+Review milestone: M8.6.6.
+
+Reviewed candidate:
+`58415c3ee9a056f88d54dcc4201fa9820cf508c0`
+
+| Decision | Verdict |
+| --- | --- |
+| Code and security readiness | PASS |
+| Readiness to authorize npm publication | PASS WITH CONDITIONS |
+| Readiness to submit for MetaMask allowlisting | FAIL - prerequisites pending |
+
+No new exploitable weakness or resolver defect was confirmed.
+No resolver, permission or dependency changes were recommended.
+
+The submission verdict reflects outstanding publication and
+operational prerequisites rather than a confirmed code defect.
+
+The independent review verified all nine production TypeScript
+files against identical emitted JavaScript and confirmed the
+audited bundle integrity.
+
+All 169 offline tests passed. TypeScript no-emit checking,
+official manifest validation, SES evaluation, archive verification
+and whitespace checks passed.
+
+Existing build, scanner and dependency audit evidence was reviewed.
+No fresh production build, dependency installation, Snapper scan
+or live mainnet exercise was performed during the independent review.
 
 ## Verification summary
 
@@ -50,7 +82,15 @@ finding count must not be interpreted as equivalent test-source coverage.
 
 ## Remaining source findings
 
-The following dispositions are proposed for independent review.
+The following dispositions were accepted by the final
+independent review:
+
+- 18 ESLint findings: retained implementation justified.
+- 3 potential hardcoded secrets: confirmed false positives.
+- 33 development dependency findings: retained toolchain accepted,
+  with residual development and build-time risks acknowledged.
+
+MetaMask reviewer acceptance remains pending.
 
 | Location | Scanner risk | Finding | Disposition |
 | --- | ---: | --- | --- |
@@ -153,28 +193,132 @@ same 33 findings and made no lockfile changes.
 Forced remediation was not applied. Some proposed fixes would
 downgrade the MetaMask CLI or SDK across major versions.
 
-Retaining the pinned toolchain is a proposed release decision,
-subject to final independent review.
+Retaining the pinned toolchain was accepted by the final
+independent review for this release.
+
+The independent review confirmed that the affected dependency
+implementations are absent from the distributed resolver bundle.
+The SDK import is type-only.
+
+Build tooling can still influence the distributed artifact.
+Development and supply-chain risks therefore remain relevant.
+
+Continue monitoring upstream advisories without introducing
+unreviewed dependency overrides or forced downgrades.
+
+## Reviewed package integrity
+
+The private review candidate contains six regular files:
+
+- LICENSE
+- README.md
+- package.json
+- snap.manifest.json
+- dist/bundle.js
+- images/helyx-names-icon.svg
+
+| Integrity value | Verified result |
+| --- | --- |
+| Bundle SHA-256 | `6d0eaeae205c559b05ca7fdc2e02b615587d872a65f14a8e88be5f98771e6ffb` |
+| Official Snap shasum | `VRpfG7Vl7nFxN26moSA8kjuSYiLTtvxnfyyMIzEqyvY=` |
+| Review archive SHA-256 | `69288bc1ed69006b9511f7f672aa4433e3a38b8365603a200e5b019e33efa60a` |
+| Review archive SHA-1 | `57e377386e2e73d208978f35219d97197f5551f6` |
+| Review archive SRI | `sha512-zUrLbCE/rNT7lZfUrohyz7CEPHorqEMU9Z0BqJu5rKJodtPPtiFNJ7/e1QjRWrs7RZPzxpb92VERHzCFTmu7lA==` |
+
+The raw bundle digest and official Snap checksum are distinct
+integrity values.
+
+The reviewed archive intentionally retains `private: true`.
+It is preserved as review evidence, not as a publishable artifact.
+
+A separate authorized publication step must prepare and verify
+the final publishable archive.
+
+## Subsequent functional validation
+
+Milestone: M8.6.7.
+Validation date: 2026-11-29.
+
+Following the independent review, additional read-only mainnet
+tests and native MetaMask Flask exercises were completed.
+
+| Validation | Result |
+| --- | --- |
+| Mainnet forward lookup: registered name | PASS |
+| Mainnet forward lookup: unregistered name | PASS |
+| Mainnet reverse lookup: Primary Name | PASS |
+| Mainnet reverse lookup: no Primary Name | PASS |
+| Native Flask forward lookup | Demonstrated |
+| Native Flask reverse name suggestion | Demonstrated |
+| Native Flask negative reverse lookup | Demonstrated |
+| Native contact integration | Demonstrated |
+| Evidence SHA-256 verification | 14 of 14 passed |
+
+The native address details dialog displayed the expected
+`helyx.gl1` suggestion attributed to Helyx Names.
+
+No transaction was signed or submitted.
+
+The evidence is documented in
+[Functional Demonstration](DEMONSTRATION.md).
+
+These subsequent exercises do not constitute an independent
+external security certification or official MetaMask approval.
+
+## RPC and host trust boundaries
+
+The independent review corroborated the public RPC endpoint
+attributions and FirstTensor's published privacy policy.
+
+Actual infrastructure independence, data retention and sharing
+practices remain unverified.
+
+Agreement between RPC providers does not eliminate the risk
+of coordinated false responses or subsequent chain reorganizations.
+
+MetaMask host-side caching and failed reverse lookup logging
+are separate from the Snap's own storage and logging behavior.
 
 ## Residual limitations
 
 - RPC infrastructure independence has not been independently established.
 - RPC retention and sharing practices remain unverified.
 - Colluding RPC providers remain a trust-model limitation.
-- Native reverse lookup dispatch in MetaMask remains unverified.
+- Native lookup in standard desktop MetaMask remains unverified.
+- Mobile compatibility remains unverified.
+- Published npm documentation rendering remains unverified.
 - Underlying transport cancellation during a real stall remains unverified.
 - Canonicality rejection of a known orphan block remains unverified.
-- External documentation and provider attribution require final verification.
+- External approval requirements must be reconfirmed before submission.
 - Acceptance of residual scanner findings by MetaMask is not guaranteed.
 
 ## Release gates
 
-- Independent incremental security review.
-- Verification against current MetaMask approval requirements.
-- Final package contents and integrity verification.
-- Review of residual dependency and scanner findings.
-- Verification of submission documentation and evidence.
-- Explicit publication authorization.
+- [x] Independent incremental security review.
+- [x] Independent review of residual dependency and scanner findings.
+- [x] Official requirements and submission form reviewed.
+- [x] Native forward and reverse validation in MetaMask Flask.
+- [x] Local evidence integrity verification.
+- [ ] Confirm publisher access and package name eligibility.
+- [ ] Authorize public release of the exact reviewed source.
+- [ ] Prepare and verify the final publishable npm archive.
+- [ ] Obtain explicit npm publication authorization.
+- [ ] Verify published package contents and integrity.
+- [ ] Validate the published package in MetaMask Flask.
+- [ ] Verify public documentation and support resources.
+- [ ] Activate and verify private vulnerability reporting.
+- [ ] Reconfirm official submission requirements.
+- [ ] Obtain explicit submission authorization.
+- [ ] Obtain MetaMask reviewer acceptance and allowlisting.
+- [ ] Validate the allowlisted release in standard desktop MetaMask.
 
-This report is an internal technical assessment, not an external
-security certification or MetaMask approval.
+See also:
+
+- [Approval checklist](APPROVAL_CHECKLIST.md)
+- [Functional demonstration](DEMONSTRATION.md)
+- [Threat model](THREAT_MODEL.md)
+- [Privacy](PRIVACY.md)
+
+This report documents internal technical assessments and an
+independent incremental code review. It is not an accredited
+external security certification or MetaMask approval.

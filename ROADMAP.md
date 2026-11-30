@@ -1,28 +1,169 @@
 # Roadmap
 
+## Completed milestones
+
 1. **Complete.** Initial documentation and TypeScript project setup.
-2. **M8.3 complete.** The local TypeScript compatibility prototype was validated in Brave and MetaMask Flask on November 27, 2026. [Validation record](docs/FLASK_PROTOTYPE.md#m83-completion-evidence)
-3. **M8.3 verified scope.** Forward dispatch and negative chain and TLD filtering passed. Native reverse dispatch remains unverified. Keep same-block forward verification mandatory for any reverse result.
-4. **M8.3 verified scope.** Both RPCs passed historical EIP-1898 and runtime digest checks. Sandbox encoding, SHA-256, abort reason propagation and synthetic late-result suppression passed. Underlying transport cancellation and canonicality enforcement on a known orphan block remain unverified.
-5. **M8.4 implementation complete.** M8.4.1 and M8.4.2 passed their Flask retests in 4,040 ms and 4,020 ms. M8.4.3 implemented the network-independent ABI codec. M8.4.4 and M8.4.5 implement verified forward and reverse resolution with independent pinned runtime checks, two-provider agreement, and the final canonical recheck. Reverse lookups verify the forward mapping in the same invocation and at the same block. [Architecture](docs/ARCHITECTURE.md#verified-registry-resolution) · [Test plan](docs/TEST_PLAN.md)
-6. **M8.4.6 implemented.** `onNameLookup` returns SDK 13.0.0 responses for verified results and `null` otherwise. Automated integration checks cover both directions.
-7. **M8.4.7 complete.** Reviewed the implementation, integrated the supplied icon, and recorded the November 27, 2026 forward Flask validation, cache test, and fail-closed recovery. Native reverse dispatch, transport cancellation under a real stall, orphan-block canonicality, and provider independence remain open. [Manual evidence](docs/FLASK_PROTOTYPE.md#m847-manual-brave-and-flask-validation) · [Review and tests](docs/TEST_PLAN.md#m847-implementation-review)
-8. **M8.4.8 complete.** Functional demonstration validated the installed Snap, identity, permissions, three native forward lookups and an unresolved name. Five screenshots retained. No transactions signed or submitted. [Demonstration evidence](docs/FLASK_PROTOTYPE.md#m848-functional-demonstration)
-9. **Partially verified.** Read-only Node smoke tests passed for both lookup directions against the deployed registry and both providers. Broader mainnet and wallet validation remains pending.
-10. **M8.5 implemented and partially validated.** Private frontend installation, connection status, recovery, same-origin request coordination and native forward lookup passed manual Flask validation on November 27, 2026. All 460 frontend tests passed. Full screen-reader testing, revocation during pending confirmation and native reverse dispatch remain open. [Integration evidence](https://github.com/HelyxLab/helyx-names/blob/9b9b66f6ac93ecdb17e1c1c3478ee6681895c7b4/SNAP_INTEGRATION.md)
-11. **M8.6 release preparation in progress.**
-    - M8.6.1: Initial independent code and security review completed with conditions.
-    - M8.6.2: Snapper review and TypeScript refinements completed. All 169 automated tests passed and the audited bundle remained byte-identical.
-    - M8.6.3: Dependency review completed. No production dependency vulnerabilities were reported. Development dependency findings and proposed dispositions are documented.
-    - M8.6.4: Local npm candidate generated and its six packaged files verified. Publication remains disabled.
-    - M8.6.5: Submission documentation and operational prerequisites under review.
-    - M8.6.6: Final independent security and MetaMask compliance review pending.
 
-    [Release security review](docs/RELEASE_SECURITY_REVIEW.md)
-12. **Pending.** Make the repository public and publish the reviewed bundle to npm.
-13. **Pending.** Submit the exact npm version to MetaMask for allowlisting and complete review.
-14. **Pending.** Test installation and both lookup flows in the standard MetaMask extension after allowlisting.
-15. **Pending.** Integrate the approved version publicly with the existing Helyx Names frontend.
-16. **Pending.** Publish official releases, installation and support documentation, release backups and an announcement.
+2. **M8.3 complete.** The local TypeScript compatibility prototype
+   was validated in Brave and MetaMask Flask on November 27, 2026.
+   Forward dispatch and negative chain and TLD filtering passed.
+   Both RPCs passed historical EIP-1898 and runtime digest checks.
+   Sandbox encoding, SHA-256, abort reason propagation and synthetic
+   late-result suppression passed.
 
-Use the [test plan](docs/TEST_PLAN.md) for the Flask and mainnet evidence and the [approval checklist](docs/APPROVAL_CHECKLIST.md) for submission and release.
+   [Validation record](docs/FLASK_PROTOTYPE.md#m83-completion-evidence)
+
+3. **M8.4 complete.** Verified registry resolution implemented.
+
+   - M8.4.1 and M8.4.2: Flask retests passed.
+   - M8.4.3: Network-independent ABI codec implemented.
+   - M8.4.4: Verified forward resolution implemented.
+   - M8.4.5: Verified reverse resolution implemented.
+   - M8.4.6: Native `onNameLookup` handler implemented.
+   - M8.4.7: Implementation review, icon integration and manual validation completed.
+   - M8.4.8: Initial functional demonstration completed.
+
+   Both lookup directions use pinned registry runtime checks,
+   two-provider agreement and final canonical rechecks.
+   Reverse results require same-invocation and same-block
+   forward verification.
+
+   [Architecture](docs/ARCHITECTURE.md#verified-registry-resolution)
+   · [Test plan](docs/TEST_PLAN.md)
+
+4. **M8.5 implemented and partially validated.** Private frontend
+   installation, connection status, recovery, same-origin request
+   coordination and native forward lookup passed manual Flask
+   validation.
+
+   The recorded integration checkpoint passed 460 frontend tests.
+   Full screen-reader testing and revocation during pending
+   confirmation remain open.
+
+   Public frontend integration remains deferred until allowlisting
+   and standard extension validation.
+
+   [Integration evidence](https://github.com/HelyxLab/helyx-names/blob/9b9b66f6ac93ecdb17e1c1c3478ee6681895c7b4/SNAP_INTEGRATION.md)
+
+## M8.6 - Release preparation
+
+Status: Complete as of November 29, 2026.
+
+- [x] M8.6.1: Initial independent code and security review.
+- [x] M8.6.2: Snapper review and TypeScript refinements.
+- [x] M8.6.3: Dependency review and residual finding dispositions.
+- [x] M8.6.4: Private npm candidate and package integrity verification.
+- [x] M8.6.5: Submission documentation and operational preparation.
+- [x] M8.6.6: Final independent security and compliance review.
+- [x] M8.6.7: Native reverse lookup and additional mainnet validation.
+- [x] M8.6.8: Final documentation review and local checkpoint.
+
+### Release preparation results
+
+- 169 automated tests passed.
+- Four live mainnet smoke tests passed.
+- Native forward and reverse lookup demonstrated in MetaMask Flask.
+- Positive and negative lookup behavior demonstrated.
+- Native name suggestions attributed to Helyx Names.
+- Native contact integration demonstrated.
+- Ten screenshots and two demonstration videos retained.
+- All fourteen evidence files passed SHA-256 verification.
+- No production dependency vulnerabilities reported.
+- Audited production bundle preserved.
+- Independent code and security readiness review passed.
+
+Publication remains disabled pending explicit authorization
+and completion of the publication prerequisites.
+
+[Release security review](docs/RELEASE_SECURITY_REVIEW.md)
+· [Functional demonstration](docs/DEMONSTRATION.md)
+· [Approval checklist](docs/APPROVAL_CHECKLIST.md)
+
+## M8.7 - Publication and allowlisting
+
+Status: Pending.
+
+### M8.7.1 - Publisher preparation
+
+- [ ] Confirm npm package name eligibility.
+- [ ] Establish and secure publisher access.
+- [ ] Confirm authentication and publication requirements.
+- [ ] Confirm applicable publication and review costs.
+
+### M8.7.2 - Public source preparation
+
+- [ ] Obtain explicit authorization for public source release.
+- [ ] Verify the exact source revision and repository contents.
+- [ ] Make the reviewed source publicly readable.
+- [ ] Verify public support, privacy and security documentation.
+- [ ] Activate and verify private vulnerability reporting.
+
+### M8.7.3 - npm publication
+
+- [ ] Prepare the final publishable package.
+- [ ] Verify package contents, manifest and bundle integrity.
+- [ ] Obtain explicit publication authorization.
+- [ ] Publish version 0.1.0 to the public npm registry.
+- [ ] Verify the published archive and its integrity.
+
+### M8.7.4 - Published package validation
+
+- [ ] Install the exact published version in MetaMask Flask
+  using Snap Install Tester.
+- [ ] Verify identity, icon, version and permissions.
+- [ ] Verify native forward and reverse lookup.
+- [ ] Verify public documentation links.
+
+### M8.7.5 - Submission preparation and review
+
+- [ ] Reconfirm the official submission requirements.
+- [ ] Finalize builder information and Snap descriptions.
+- [ ] Prepare three promotional images at 960 x 540 pixels,
+  subject to the current submission form requirements.
+- [ ] Prepare reviewer-accessible demonstration videos.
+- [ ] Prepare supporting functional screenshots.
+- [ ] Confirm public support and confidential escalation contacts.
+- [ ] Provide applicable security review evidence.
+- [ ] Obtain explicit submission authorization.
+- [ ] Submit the exact published npm version for allowlisting.
+- [ ] Address reviewer requests and obtain required approvals.
+- [ ] Confirm allowlisting of the published version.
+
+Promotional images and demonstration videos are optional under
+the reviewed submission form. They are included in the planned
+submission materials to support a comprehensive review.
+
+## M8.8 - Standard extension validation and public integration
+
+Status: Pending allowlisting.
+
+- [ ] Install the approved version in standard desktop MetaMask.
+- [ ] Verify native forward and reverse lookup.
+- [ ] Verify installation, permissions and supported platforms.
+- [ ] Complete outstanding private integration checks.
+- [ ] Obtain explicit authorization for public frontend integration.
+- [ ] Integrate the approved version with Helyx Names.
+- [ ] Verify the public integration without changing registry contracts.
+- [ ] Prepare official release documentation and backups.
+- [ ] Publish the authorized release and announcement.
+
+## Residual validation scope
+
+The following remain outside the completed validation scope:
+
+- Underlying transport cancellation during a real RPC stall.
+- Canonicality enforcement against a known orphan block.
+- Independent confirmation of RPC infrastructure independence.
+- RPC data retention and sharing practices.
+- Standard MetaMask compatibility before allowlisting.
+- Mobile compatibility.
+- External acceptance of residual scanner findings.
+
+The verified resolver security requirements remain mandatory.
+No security checks should be weakened to obtain compatibility
+or publication approval.
+
+Use the [test plan](docs/TEST_PLAN.md),
+[release security review](docs/RELEASE_SECURITY_REVIEW.md)
+and [approval checklist](docs/APPROVAL_CHECKLIST.md)
+for detailed validation and release requirements.
