@@ -1,12 +1,12 @@
 # Test plan
 
-**Status: Automated validation and native forward demonstration complete; remaining integration and release checks pending.** Record the commit, toolchain, browser and extension versions, date, cases and outcomes when tests run. Use public or synthetic inputs and exclude sensitive lookup data from artifacts.
+**Status: Automated validation and native forward and reverse demonstrations complete; remaining integration and release checks pending.** Record the commit, toolchain, browser and extension versions, date, cases and outcomes when tests run. Use public or synthetic inputs and exclude sensitive lookup data from artifacts.
 
 ## M8.3 completion and M8.4 follow-up
 
-The [Flask validation guide](FLASK_PROTOTYPE.md#m847-manual-brave-and-flask-validation) records the successful November 27, 2026 native forward validation. Carry native reverse dispatch, transport cancellation under a real stall, orphan-block canonicality, and provider independence forward as open cases.
+The [Flask validation guide](FLASK_PROTOTYPE.md#m847-manual-brave-and-flask-validation) records the successful November 27, 2026 native forward validation. The November 29, 2026 [functional demonstration](DEMONSTRATION.md) also records native reverse validation. Transport cancellation under a real stall, orphan-block canonicality, and provider independence remain open cases.
 
-- Use a minimal Snap in an isolated Flask test environment. Verify `.gl1` send-field dispatch on `eip155:29` and record how Flask presents a null result. Confirm the chain and TLD filters. A native reverse lookup requires a wallet surface that dispatches an address request. Record that surface and extension version if one is found. Stop before signing or submitting a transaction.
+- Use a minimal Snap in an isolated Flask test environment. Verify `.gl1` send-field dispatch on `eip155:29` and record how Flask presents a null result. Confirm the chain and TLD filters. For native reverse lookup, use the address details dialog and Nickname field documented in the [Flask validation guide](FLASK_PROTOTYPE.md#test-the-functional-handler-in-flask). Record the wallet surface and extension version. Stop before signing or submitting a transaction.
 - Confirm access to both fixed HTTPS RPCs from the sandbox. Check CORS, credential omission, redirect rejection, response streaming with byte limits, cancellation and behavior when a request or body stalls. Verify a known SHA-256 fixture with `SubtleCrypto`, plus text encoding and timers in the actual runtime.
 - Use read-only RPC fixtures and probes to check that both endpoints honor EIP-1898 for `eth_getCode` and `eth_call`. Use known blocks, an unknown hash and, where controlled fixtures permit, a noncanonical hash with `requireCanonical: true`. Confirm providers do not silently read latest. Record any inability to prove canonicality handling.
 - Measure normal and slow paths against wallet and host limits. Choose and record the overall deadline, response caps, request-count bound, maximum head skew, freshness and clock-skew thresholds. Missing custom-chain dispatch, unusable sandbox primitives or unsupported pinned reads block the full resolver.
@@ -36,7 +36,7 @@ M8.4.6 tests the real `onNameLookup` handler over mocked RPCs and digests. It ve
 | Correctness and trust | Verified the exact chain and namespace validation, fixed registry and endpoints, per-provider runtime digest gate, shared canonical block pin, strict ABI responses, and final recheck. The reverse path still requires same-block forward agreement. Both providers must succeed. Agreement depends on the providers' reported state. Independence and orphan-block enforcement remain unverified. |
 | Privacy and wallet cache | The functional path emits no lookup logs or telemetry and retains no recipient cache. Providers receive the required lookup calldata and connection metadata. MetaMask's own cache reused the verified result without new RPCs during the manual test. It also held a miss after the blocked provider recovered. |
 | Concurrency and resources | Each invocation has an isolated request counter, abort signal, and five-second deadline. An active phase issues at most two parallel requests. The caps are 12 total requests for forward or reverse absence, 14 for a named reverse lookup, and 2 KiB or 64 KiB of decoded response bytes per request depending on method. The review aligned the final deadline decision and elapsed time to a single clock sample. The Snap has no aggregate concurrency cap across host invocations. Late values are discarded even if the transport ignores cancellation. Cancellation during an actual browser stall remains unverified. |
-| Dependencies and build tooling | The lockfile and versions are unchanged. npm audit flagged 33 development-graph entries, including propagated findings, with 23 moderate and 10 low. Underlying advisories include `bn.js`, `elliptic`, `minimatch`, and `uuid`. The production-only audit reported zero findings. Webpack inventory showed only local application modules and Webpack runtime helpers in the bundle. Treat the development audit as a build-time risk for release review. Snapper remains pending. |
+| Dependencies and build tooling | The lockfile and versions are unchanged. npm audit flagged 33 development-graph entries, including propagated findings, with 23 moderate and 10 low. Underlying advisories include `bn.js`, `elliptic`, `minimatch`, and `uuid`. The production-only audit reported zero findings. Webpack inventory showed only local application modules and Webpack runtime helpers in the bundle. Treat the development audit as a build-time risk for release review. Snapper was pending at this checkpoint. Subsequent scanner results and dispositions are recorded in the [release security review](RELEASE_SECURITY_REVIEW.md). |
 | Artifact and icon | `dist/bundle.js` measured 9,738 bytes raw and 3,795 bytes with `gzip -n`, down from 10,139 and 3,922 bytes before removing the diagnostic abort path. The original 832-byte, 36 × 36 SVG is included in the manifest checksum and served by the loopback installer. The byte-identical artwork passed CLI validation and a local 32 px circular-crop render on light and dark backgrounds. The circle clips the outer corners as expected. The package dry run included only the bundle, manifest, icon, and npm's standard package metadata, README, and license. [MetaMask icon guidelines](https://docs.metamask.com/snaps/learn/best-practices/design-guidelines/#optimize-your-metadata) |
 
 The November 27, 2026 Brave and Flask validation passed native forward resolution, unresolved-name behavior, negative chain and TLD controls, cache reuse and expiry, and fail-closed behavior and recovery when Vicky was blocked. [Manual evidence](FLASK_PROTOTYPE.md#m847-manual-brave-and-flask-validation)
@@ -56,13 +56,13 @@ Use the upstream SDK, reverse ABI and identity fixtures in `tests/resolver-sdk.t
 
 Run `npm run test:mainnet` with network access to exercise the actual verified forward function on both Genesis L1 RPCs. The fixed positive fixture is `helyx.gl1`. The fixed negative fixture is `m844-unregistered-9e3db7c4a186502f.gl1`. A read-only preflight confirmed registration versions of 1 and 0 respectively at block `0xd74a44` on both providers, plus a nonzero result for the registered fixture and zero for the unregistered fixture. The smoke runner reports outcome, block identifiers, and elapsed time by fixture category. The fixture records can change on-chain. Keep this test separate from the offline suite.
 
-The M8.4.4 Node smoke run passed both fixtures at block `0xd74a51` (`0x2b40aff0db340a266b5d1b3f2d27d74d003bdc6887278f58117fbf8596648f13`). The registered lookup took 2,444 ms and the unregistered lookup took 1,274 ms. Both timings include selection, runtime verification, contract reads, and the final recheck. Their end-to-end Flask validation remains pending until the handler is wired.
+The M8.4.4 Node smoke run passed both fixtures at block `0xd74a51` (`0x2b40aff0db340a266b5d1b3f2d27d74d003bdc6887278f58117fbf8596648f13`). The registered lookup took 2,444 ms and the unregistered lookup took 1,274 ms. Both timings include selection, runtime verification, contract reads, and the final recheck. Their end-to-end Flask validation was pending at the M8.4.4 checkpoint.
 
 Run `npm run test:mainnet:reverse` separately with network access. A read-only preflight at block `0xd74a91` confirmed that both providers returned `helyx.gl1` for the registered fixture's resolving address and no primary name for `0x0000000000000000000000000000000000000001`. The positive smoke case verifies the returned name and its same-block forward mapping. The absence case verifies two empty results and the final recheck. The runner reports categories, block IDs, and timings.
 
-The M8.4.5 Node smoke run passed both reverse fixtures at block `0xd74a9b` (`0x662733916eb20e0dce1ada811523c7379a1f19ee18fe43af2bda0f03c50fa6e7`). The primary lookup took 2,682 ms and verified absence took 1,488 ms. The forward regression smoke at the same block passed in 2,447 ms for the registered fixture and 1,282 ms for the unregistered fixture. These are Node timings. End-to-end Flask testing remains pending in M8.4.6.
+The M8.4.5 Node smoke run passed both reverse fixtures at block `0xd74a9b` (`0x662733916eb20e0dce1ada811523c7379a1f19ee18fe43af2bda0f03c50fa6e7`). The primary lookup took 2,682 ms and verified absence took 1,488 ms. The forward regression smoke at the same block passed in 2,447 ms for the registered fixture and 1,282 ms for the unregistered fixture. These are Node timings. End-to-end Flask testing was deferred to subsequent milestones.
 
-The M8.4.6 Node retest passed all four resolver fixtures at block `0xd74adf`. The bundled handler also matched the MetaMask response schema and expected public fixture for forward and reverse lookups in 2,467 ms and 1,487 ms respectively. This exercised the built handler and real RPCs outside Flask. Wallet presentation, cache behavior in the browser, and native reverse dispatch still need manual evidence.
+The M8.4.6 Node retest passed all four resolver fixtures at block `0xd74adf`. The bundled handler also matched the MetaMask response schema and expected public fixture for forward and reverse lookups in 2,467 ms and 1,487 ms respectively. This exercised the built handler and real RPCs outside Flask. Wallet presentation, browser cache behavior, and native reverse dispatch still required manual evidence at the M8.4.6 checkpoint.
 
 For M8.4.7 both read-only smoke suites passed again. Three additional sequential Node samples per case covered blocks `0xd74bc1` through `0xd74bc3`. Timings include selection, both runtime checks, pinned contract reads, and final recheck. These are resolver timings without the wallet cache or browser rendering.
 
@@ -74,6 +74,35 @@ For M8.4.7 both read-only smoke suites passed again. Three additional sequential
 | Reverse, no primary | 1,461 ms | 1,463 ms | 1,470 ms |
 
 The final bundled handler also matched the upstream response schema and expected public fixture in 2,451 ms forward and 1,482 ms reverse when invoked from Node.
+
+### M8.6.7 validation results
+
+On November 29, 2026, both mainnet smoke suites passed again.
+
+| Test | Verified block | Resolver time | Result |
+| --- | --- | ---: | --- |
+| Forward, registered | 0xd78074 | 2,426 ms | PASS |
+| Forward, unregistered | 0xd78074 | 1,277 ms | PASS |
+| Reverse, primary | 0xd780b0 | 4,298 ms | PASS |
+| Reverse, no primary | 0xd780b0 | 1,800 ms | PASS |
+
+Verified block hashes:
+
+- Forward: `0x7bac1cae19bed113851ce45ae216d1d4ae0aaeac233bb6678a8d2ee6c604700c`
+- Reverse: `0x9937daa5a585ed967b18deda34916906782e1c85b03aa3e4a01640cb036e3f58`
+
+Native Flask forward and reverse lookup, negative lookup
+behavior, Helyx Names attribution, and contact integration
+were demonstrated.
+
+The local evidence archive contains ten screenshots and two
+video recordings in original and converted formats.
+All fourteen evidence files passed SHA-256 verification.
+
+See the [functional demonstration](DEMONSTRATION.md)
+and [release security review](RELEASE_SECURITY_REVIEW.md).
+
+### Remaining release validation
 
 - In read-only mainnet validation, compare the pinned runtime digest on both RPCs and verify agreed outputs with known public positive and unresolved examples. Record expiry or reorg behavior with fixtures when live examples cannot be reproduced safely. Record block identifiers and observed latency.
 - In private integration, test installation through the existing Helyx Names frontend and subsequent native lookups in Flask. Cover chain changes, a missing name, provider failure and the visible result when other name resolvers are installed if applicable.

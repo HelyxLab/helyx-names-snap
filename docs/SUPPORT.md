@@ -26,6 +26,13 @@ Public installation is not yet available.
 Select Genesis L1 in a supported MetaMask extension and enter
 a registered .gl1 name in the recipient field.
 
+For reverse lookup, open the native address details dialog
+where available. Selecting the Nickname field can display
+a verified Primary Name attributed to Helyx Names.
+
+The suggested name can be saved using MetaMask's own contact
+interface.
+
 Always verify the resolved recipient before confirming a
 transaction.
 
@@ -48,8 +55,13 @@ Name management is available through the official
 The Snap returns no result when verification fails.
 MetaMask may temporarily reuse cached lookup results.
 
-Native reverse dispatch and mobile compatibility remain
-unverified.
+Native forward and reverse lookup have been demonstrated
+in MetaMask Flask.
+
+Standard desktop MetaMask compatibility remains pending
+allowlisting and validation. Mobile compatibility is unverified.
+
+See the [functional demonstration](DEMONSTRATION.md).
 
 ### How do I contact support?
 

@@ -8,7 +8,7 @@ The M8.4.6 build exposes verified `onNameLookup` on `eip155:29`. It requests the
 
 Local installation and forward `.gl1` dispatch on `eip155:29` succeeded. The negative controls produced no dispatch for `.eth` on Genesis L1 or `.gl1` on Ethereum. Four revised runs completed in **4,040, 4,034, 3,646, and 3,648 ms** under the five-second diagnostic budget. Every reported check passed, including both RPCs’ historical EIP-1898 and runtime digest checks, encoding, SHA-256, `fetchAbort: "reason-matched"`, and `deadlineFixture: "pass"`.
 
-Native reverse dispatch, underlying transport cancellation, and `requireCanonical` enforcement on a known orphan block remain unverified. The returned abort reason confirms the rejection seen by the Snap, and the synthetic fixture confirms that the shared budget rejects a late continuation. The historical EIP-1898 probes cover block selection and unknown-hash rejection. These results leave production execution limits and recent mainnet verification to M8.4.
+At the M8.3 checkpoint, native reverse dispatch, underlying transport cancellation, and `requireCanonical` enforcement on a known orphan block were unverified. The returned abort reason confirms the rejection seen by the Snap, and the synthetic fixture confirms that the shared budget rejects a late continuation. The historical EIP-1898 probes cover block selection and unknown-hash rejection. These results leave production execution limits and recent mainnet verification to M8.4.
 
 ## M8.3.7 investigation
 
@@ -50,7 +50,7 @@ On November 27, 2026, the functional handler resolved `helyx.gl1`, `lucas.gl1`, 
 | Vicky blocked | Resolution failed closed |
 | Vicky unblocked and cached miss expired | Resolution recovered |
 
-This run verified native forward behavior and the wallet cache. Native reverse dispatch, underlying transport cancellation during a real stall, orphan-block canonicality, and provider independence remain unresolved. The supplied icon was integrated after this reported run. Its in-wallet appearance was subsequently verified on a fresh local installation.
+This run verified native forward behavior and the wallet cache. At the M8.4.7 checkpoint, native reverse dispatch, underlying transport cancellation during a real stall, orphan-block canonicality, and provider independence remained unresolved. The supplied icon was integrated after this reported run. Its in-wallet appearance was subsequently verified on a fresh local installation.
 
 ## M8.4.8 functional demonstration
 
@@ -79,12 +79,43 @@ The demonstration remained read-only. No transaction was signed or submitted.
 The implementation checkpoint passed all 169 automated tests,
 TypeScript checking, build, manifest validation, and SES evaluation.
 
-Native reverse dispatch remains unverified in the wallet interface.
+Native reverse dispatch had not yet been verified in the wallet interface at this checkpoint.
 The reverse resolver and handler are already implemented and tested.
 Transport cancellation during a real stall, orphan-block canonicality,
 and provider independence remain open.
 
 This demonstration is functional evidence, not an independent security audit.
+
+## M8.6.7 native reverse lookup validation
+
+Completed on November 29, 2026.
+
+Native reverse lookup was demonstrated in Brave and MetaMask
+Flask with the local Helyx Names Snap 0.1.0.
+
+| Validation | Observed result |
+| --- | --- |
+| Registered Primary Name | helyx.gl1 |
+| Native attribution | Proposed by Helyx Names |
+| Address without a Primary Name | No Helyx Names suggestion |
+| Contact integration | Suggested name saved through MetaMask |
+| Transaction signing or submission | None |
+
+The demonstrated wallet surface was the native address details
+dialog reached through a clickable recipient address in the
+send review interface.
+
+Selecting the Nickname field displayed the verified name
+suggestion. Saving the suggested contact was a MetaMask action,
+not persistent storage managed by the Snap.
+
+Five additional screenshots and a reverse demonstration video
+were retained separately.
+
+All four subsequent read-only mainnet smoke tests passed.
+
+See the [functional demonstration](DEMONSTRATION.md)
+and [release security review](RELEASE_SECURITY_REVIEW.md).
 
 ## Test the functional handler in Flask
 
@@ -94,7 +125,7 @@ This demonstration is functional evidence, not an independent security audit.
 4. Try the unregistered test fixture `m844-unregistered-9e3db7c4a186502f.gl1`. Expect no Helyx Names recipient. Try `.eth` on Genesis L1 and `.gl1` on Ethereum as negative controls for Helyx dispatch. A different resolver may supply its own result.
 5. Use the extension's Network panel to compare an uncached lookup, a repeat of the exact name on the same chain within 60 seconds of completion, and a re-entry after 60 seconds. In Brave, start from `brave://extensions` and inspect Flask's `offscreen.html` view where available. Count lookup POSTs to the two RPCs and exclude preflight requests and ordinary wallet RPC activity. The inspected release can skip Snap dispatch for the repeat and can dispatch again when the name is re-entered after expiry. Expiry alone will not refresh a displayed result. Use the fixed public fixtures and record counts and timings without exporting request or response bodies. [Debug a Snap](https://docs.metamask.com/snaps/how-to/debug-a-snap/) · [Cache and recipient freshness](ARCHITECTURE.md#metamask-forward-cache-and-recipient-freshness)
 6. Where DevTools controls the actual Snap network context, block one configured RPC or delay it beyond five seconds. Retry the positive fixture after its host cache entry has expired. Confirm a failed invocation supplies no Helyx Names result and a delayed response causes no later lookup stage. Restore the network settings and wait out any cached miss before retesting. Record if DevTools could not affect the Snap context.
-7. Try pasting a literal EVM address as a control. Flask `13.59.0-flask.0` validates literal EVM addresses directly in send, so this does not exercise the reverse handler. If a wallet surface actually dispatches reverse lookups, use the resolving address from step 3 and the no-primary fixture `0x0000000000000000000000000000000000000001`. Record the surface and its result. Otherwise leave native reverse dispatch open. `npm test` covers the reverse handler and `npm run test:mainnet:reverse` checks the real reverse resolver outside Flask.
+7. Test native reverse lookup using the public resolving address from step 3. Enter the literal EVM address in Send, leave the amount at zero, and advance only to the unsigned review screen if available. Open the clickable recipient address and select the Nickname field without entering a name. Expect `Maybe: helyx.gl1` with `Proposed by Helyx Names`. Repeat with the no-primary fixture `0x0000000000000000000000000000000000000001` and expect no Helyx Names suggestion. Cancel the review without signing or submitting a transaction. Record the available wallet surface and observed result. Literal address entry alone does not exercise reverse lookup. `npm test` covers the reverse handler, and `npm run test:mainnet:reverse` checks the real resolver outside Flask.
 8. Stop the installer with Ctrl+C. Keep validation read-only.
 
 ## Earlier prototype evidence
@@ -104,6 +135,6 @@ This demonstration is functional evidence, not an independent security audit.
 - A passing `chainId` also confirms that the HTTPS request and bounded streaming read worked. `fetch-failed` alone cannot distinguish CORS, DNS, TLS or other fetch failures. Inspect browser network diagnostics for the cause. Streaming is required for this probe and an unavailable reader is recorded as `stream-unavailable`.
 - The standalone probes use a five-second shared deadline for up to 25 fetch attempts per invocation, including the cancellation probe, the 16 historical requests, and up to eight recent-block requests. It caps response bodies at 2 KiB for chain ID and call results, or 64 KiB for headers and runtime code. The [recent-block bounds](ARCHITECTURE.md#recent-common-block-selection-and-recheck) are provisional. Automated tests cover stalled fetches and body reads, including an unavailable controller and a reader cancellation that never settles.
 - For `fetchAbort`, `reason-matched` means the original cancellation reason reached the caller, and `abort-error` means the fetch rejected with that standard name. `other-rejection` is inconclusive. `fulfilled` means the request delivered a response despite the abort attempt. `pending` means no probe result was accepted before the summary, and `unsupported` means the controller was missing. No raw exception data is logged.
-- The four revised Brave/Flask runs confirmed forward dispatch, HTTPS and streamed RPC reads, historical checks, abort reason propagation, and synthetic deadline enforcement. A controlled transport stall, native reverse dispatch, and orphan-block canonicality remain open. Production budgets still require measurements. [Execution environment](https://docs.metamask.com/snaps/learn/about-snaps/execution-environment/)
+- The four revised Brave/Flask runs confirmed forward dispatch, HTTPS and streamed RPC reads, historical checks, abort reason propagation, and synthetic deadline enforcement. At that prototype checkpoint, a controlled transport stall, native reverse dispatch, orphan-block canonicality, and production budget measurements remained open. [Execution environment](https://docs.metamask.com/snaps/learn/about-snaps/execution-environment/)
 
 A live run of the revised probe in Node reported `reason-matched` and `deadlineFixture: "pass"`. The overall deadline expired at 5,005 ms while FirstTensor still had a historical call pending. This is separate from the Brave/Flask observation above.
