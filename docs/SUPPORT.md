@@ -2,8 +2,8 @@
 
 Helyx Names is maintained by Helyx.
 
-**Status:** Pre-release. Public installation and support channels
-are pending activation and verification.
+**Status:** Version 0.1.0 published on npm and validated in MetaMask Flask.
+Standard MetaMask installation remains pending allowlisting.
 
 ## Frequently asked questions
 
@@ -19,7 +19,11 @@ After the Snap is allowlisted, use its official MetaMask Snaps
 Directory listing. Verify the publisher, package name and
 requested permissions before confirming installation.
 
-Public installation is not yet available.
+The published [npm package](https://www.npmjs.com/package/helyx-names-snap/v/0.1.0) is available for developer
+validation in MetaMask Flask via Snap Install Tester. Use Snap ID
+`npm:helyx-names-snap` and version `0.1.0` in an isolated test profile.
+Do not interpret npm availability as approval for standard MetaMask.
+Public installation through the official directory remains pending.
 
 ### How do I use it?
 

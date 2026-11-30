@@ -1,6 +1,6 @@
 # Test plan
 
-**Status: Automated validation and native forward and reverse demonstrations complete; remaining integration and release checks pending.** Record the commit, toolchain, browser and extension versions, date, cases and outcomes when tests run. Use public or synthetic inputs and exclude sensitive lookup data from artifacts.
+**Status: Automated validation and published-package Flask validation complete; allowlisting and standard extension validation pending.** Record the commit, toolchain, browser and extension versions, date, cases and outcomes when tests run. Use public or synthetic inputs and exclude sensitive lookup data from artifacts.
 
 ## M8.3 completion and M8.4 follow-up
 
@@ -102,8 +102,30 @@ All fourteen evidence files passed SHA-256 verification.
 See the [functional demonstration](DEMONSTRATION.md)
 and [release security review](RELEASE_SECURITY_REVIEW.md).
 
+### M8.7.4 published package validation
+
+On November 29, 2026 (Brazil local date), the exact published npm
+package `helyx-names-snap@0.1.0` passed the registry archive SHA-256
+comparison and was installed using Snap Install Tester in Brave with
+MetaMask Flask. Snap ID: `npm:helyx-names-snap`.
+
+| Case | Result |
+| --- | --- |
+| Published archive integrity | PASS |
+| Installation and activation | PASS |
+| Identity, icon, description, version and permissions | PASS |
+| Forward lookup: helyx.gl1 | PASS |
+| Forward lookup: unregistered name | PASS |
+| Reverse lookup: registered Primary Name | PASS |
+| Reverse lookup: no Primary Name | PASS |
+
+Six screenshots were added to the evidence archive. All 20 evidence
+files passed SHA-256 verification. No transaction was signed or submitted.
+See [Functional Demonstration](DEMONSTRATION.md) and
+[Release Security Review](RELEASE_SECURITY_REVIEW.md).
+
 ### Remaining release validation
 
 - In read-only mainnet validation, compare the pinned runtime digest on both RPCs and verify agreed outputs with known public positive and unresolved examples. Record expiry or reorg behavior with fixtures when live examples cannot be reproduced safely. Record block identifiers and observed latency.
 - In private integration, test installation through the existing Helyx Names frontend and subsequent native lookups in Flask. Cover chain changes, a missing name, provider failure and the visible result when other name resolvers are installed if applicable.
-- Inspect the final manifest, package tarball, permissions and scan results. Verify the published package in Flask. Once allowlisted, test fresh installation and native forward and reverse lookup with the exact version in standard MetaMask before public integration. See the [approval checklist](APPROVAL_CHECKLIST.md).
+- Once allowlisted, test fresh installation and native forward and reverse lookup with the exact published version in standard MetaMask before public integration. See the [approval checklist](APPROVAL_CHECKLIST.md).

@@ -8,7 +8,8 @@ Version: 0.1.0.
 - Brave with MetaMask Flask.
 - Isolated development profiles and unfunded test accounts.
 - Private Helyx Names frontend integration.
-- Local Snap installation.
+- Local Snap installation for the original demonstrations.
+- Published npm installation via Snap Install Tester for M8.7.4.
 - No transaction signing or submission.
 
 ## Evidence
@@ -16,8 +17,10 @@ Version: 0.1.0.
 Functional demonstrations conducted on November 27 and 29, 2026,
 cover native forward and reverse name resolution in MetaMask Flask.
 
-The evidence consists of ten screenshots and two video recordings,
+The evidence consists of sixteen screenshots and two video recordings,
 with both original recordings and converted MP4 copies preserved.
+Ten screenshots and both recordings cover the local demonstrations;
+six screenshots cover the published npm package.
 
 ### Screenshots
 
@@ -33,6 +36,12 @@ with both original recordings and converted MP4 copies preserved.
 | 08-reverse-name-details.png | Native address details dialog |
 | 09-reverse-helyx-suggestion.png | Reverse lookup attributed to Helyx Names |
 | 10-reverse-no-primary.png | Address without a Primary Name |
+| 11-npm-install-permissions.png | Published package installation and permissions |
+| 12-npm-snap-management.png | Published Snap identity, version and settings |
+| 13-npm-forward-helyx.png | Published Snap forward lookup of helyx.gl1 |
+| 14-npm-forward-unresolved.png | Published Snap negative forward lookup |
+| 15-npm-reverse-helyx.png | Published Snap reverse suggestion and attribution |
+| 16-npm-reverse-no-primary.png | Published Snap negative reverse lookup |
 
 ### Forward resolution video
 
@@ -99,6 +108,28 @@ on November 29, 2026.
 
 All four tests passed using live Genesis L1 RPC endpoints.
 
+## Published package validation (M8.7.4)
+
+On November 29, 2026 (Brazil local date), the published
+[`helyx-names-snap@0.1.0`](https://www.npmjs.com/package/helyx-names-snap/v/0.1.0) was installed in Brave
+with MetaMask Flask using Snap Install Tester (`npm:helyx-names-snap`,
+version `0.1.0`). The registry tarball matched the authorized local
+archive byte for byte by SHA-256.
+
+| Validation | Observed result |
+| --- | --- |
+| Installation and activation | PASS |
+| Name, icon, version, description and permissions | PASS |
+| Forward lookup of helyx.gl1 | Address resolved via Helyx Names |
+| Unregistered name | No Helyx Names address result |
+| Reverse lookup of registered Primary Name | Maybe: helyx.gl1; Proposed by Helyx Names |
+| Address without a Primary Name | No Helyx Names suggestion |
+
+The positive reverse case was exercised without relying on the
+previously saved contact. No transaction was signed or submitted.
+Screenshots 11 through 16 document this validation. The two videos
+remain recordings of the earlier local installation, not the npm installation.
+
 ## Scope and limitations
 
 The demonstrations confirm native forward and reverse name
@@ -117,7 +148,7 @@ and excluded from the npm package.
 
 ## Evidence integrity
 
-All fourteen evidence files passed SHA-256 verification.
+All 20 evidence files passed SHA-256 verification.
 
 SHA-256 checksums:
 
@@ -135,6 +166,12 @@ SHA-256 checksums:
     9d989b1df0ffaebcb706788aa391237ef56b5d55832cfad54f07260882802fbb  screenshots/08-reverse-name-details.png
     b391a113464bffecf470abdd956aa43dc64cbb2006375f49fc095fd71aca13cd  screenshots/09-reverse-helyx-suggestion.png
     02b6461cc12612de50f589fe02db5bb9987f17a81bee56719338cec98d1382bc  screenshots/10-reverse-no-primary.png
+    689fd5328cf8e750685cacf9e69fa85073f85eef4196c392b00fea4418352ca1  screenshots/11-npm-install-permissions.png
+    986883517bd597826cdf06ef60d8b6c99c91ec782fc75a2ca4b047215e552161  screenshots/12-npm-snap-management.png
+    8c847661567dde5791bacb400a96ca275a3acb8b4821a351210e798cf41712e0  screenshots/13-npm-forward-helyx.png
+    593fd30848b5064d323a211e0b9108a79b6fa14a22b4083edf564f59727031fd  screenshots/14-npm-forward-unresolved.png
+    312d522781bb6cb6f407872bd407c6a953c866edcb4b4ef2ae1b2ab05d3ae6f4  screenshots/15-npm-reverse-helyx.png
+    903849e63f20b55a25c3adac99a7241070732eca6cba7465214c3f083da5a4c6  screenshots/16-npm-reverse-no-primary.png
 
 See also:
 

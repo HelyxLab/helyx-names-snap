@@ -5,7 +5,8 @@ Review date: 2026-11-29.
 Candidate version: 0.1.0.
 
 Status: Independent security review completed.
-Publication authorization and external approval remain pending.
+npm publication and published-package Flask validation completed.
+External review and approval remain pending.
 
 ## Final independent review
 
@@ -23,8 +24,9 @@ Reviewed candidate:
 No new exploitable weakness or resolver defect was confirmed.
 No resolver, permission or dependency changes were recommended.
 
-The submission verdict reflects outstanding publication and
-operational prerequisites rather than a confirmed code defect.
+The submission verdict at M8.6.6 reflected outstanding publication and
+operational prerequisites rather than a confirmed code defect. The original
+verdicts above are preserved; subsequent release evidence is recorded below.
 
 The independent review verified all nine production TypeScript
 files against identical emitted JavaScript and confirmed the
@@ -231,8 +233,8 @@ integrity values.
 The reviewed archive intentionally retains `private: true`.
 It is preserved as review evidence, not as a publishable artifact.
 
-A separate authorized publication step must prepare and verify
-the final publishable archive.
+A separate authorized publication step was required to prepare and verify
+the final publishable archive. See the published package record below.
 
 ## Subsequent functional validation
 
@@ -264,6 +266,41 @@ The evidence is documented in
 
 These subsequent exercises do not constitute an independent
 external security certification or official MetaMask approval.
+
+## Published package record (M8.7.3 and M8.7.4)
+
+Publication and validation date: November 29, 2026 (Brazil local date;
+November 30 UTC).
+
+- Package: [`helyx-names-snap@0.1.0`](https://www.npmjs.com/package/helyx-names-snap/v/0.1.0).
+- Publisher: `helyxlab` (2FA enabled).
+- Public source revision: `e562164f34135ed322ada0cbe17ac3ccb3cf12fb`.
+- Audited implementation revision: `58415c3ee9a056f88d54dcc4201fa9820cf508c0`.
+- The reviewed bundle, manifest, icon and license remained unchanged.
+- The isolated publication copy removed `private: true` and converted
+  relative README documentation links to absolute GitHub links.
+  The development repository retains `private: true`.
+- Six regular files; no declared production dependencies.
+- No new build or dependency installation was needed for publication.
+
+| Integrity value | Verified result |
+| --- | --- |
+| Published archive SHA-256 | `77f068180cbb9405279f90d0236f70b241ec0363b420e823a9d44ac858c145f4` |
+| Published archive SHA-1 | `dbaee2cfa8566b148a1b97ced981dc1054fb73c0` |
+| Published archive SRI | `sha512-7x7J2rRXDGDyPRp8iouteZVJKjb6axDRmAU/Ekkky/uPmYr3oB3LB8m6zXkrxMp9exr2YrM+F1rYaE1qK2z3Ew==` |
+| Archive size | 6,706 bytes |
+| Registry tarball SHA-256 comparison | PASS |
+
+The registry tarball was downloaded and its SHA-256 matched the exact
+archive authorized for publication. The published version was installed
+using Snap Install Tester in MetaMask Flask. Identity, icon, version,
+description, permissions and native positive and negative lookup cases
+were demonstrated. All 20 archived evidence files passed SHA-256 checks.
+See [Functional Demonstration](DEMONSTRATION.md).
+
+This subsequent validation does not change the original independent
+review verdicts or establish MetaMask approval. npm publication does not
+establish compatibility with the standard extension.
 
 ## RPC and host trust boundaries
 
@@ -299,14 +336,14 @@ are separate from the Snap's own storage and logging behavior.
 - [x] Official requirements and submission form reviewed.
 - [x] Native forward and reverse validation in MetaMask Flask.
 - [x] Local evidence integrity verification.
-- [ ] Confirm publisher access and package name eligibility.
-- [ ] Authorize public release of the exact reviewed source.
-- [ ] Prepare and verify the final publishable npm archive.
-- [ ] Obtain explicit npm publication authorization.
-- [ ] Verify published package contents and integrity.
-- [ ] Validate the published package in MetaMask Flask.
+- [x] Confirm publisher access and package name eligibility.
+- [x] Authorize public release of the exact reviewed source.
+- [x] Prepare and verify the final publishable npm archive.
+- [x] Obtain explicit npm publication authorization.
+- [x] Verify published package contents and integrity.
+- [x] Validate the published package in MetaMask Flask.
 - [ ] Verify public documentation and support resources.
-- [ ] Activate and verify private vulnerability reporting.
+- [x] Activate and verify private vulnerability reporting.
 - [ ] Reconfirm official submission requirements.
 - [ ] Obtain explicit submission authorization.
 - [ ] Obtain MetaMask reviewer acceptance and allowlisting.

@@ -72,8 +72,8 @@ Status: Complete as of November 29, 2026.
 - Audited production bundle preserved.
 - Independent code and security readiness review passed.
 
-Publication remains disabled pending explicit authorization
-and completion of the publication prerequisites.
+At this checkpoint, publication remained disabled pending
+explicit authorization and completion of the publication prerequisites.
 
 [Release security review](docs/RELEASE_SECURITY_REVIEW.md)
 · [Functional demonstration](docs/DEMONSTRATION.md)
@@ -81,42 +81,48 @@ and completion of the publication prerequisites.
 
 ## M8.7 - Publication and allowlisting
 
-Status: Pending.
+Status: npm publication and published-package functional validation complete
+as of November 29, 2026 (Brazil local date). Submission preparation remains in progress.
 
 ### M8.7.1 - Publisher preparation
 
-- [ ] Confirm npm package name eligibility.
-- [ ] Establish and secure publisher access.
-- [ ] Confirm authentication and publication requirements.
-- [ ] Confirm applicable publication and review costs.
+- [x] Confirm npm package name eligibility.
+- [x] Establish and secure publisher access.
+- [x] Confirm authentication and publication requirements.
+- [x] Confirm npm publication costs (no additional charge incurred).
 
 ### M8.7.2 - Public source preparation
 
-- [ ] Obtain explicit authorization for public source release.
-- [ ] Verify the exact source revision and repository contents.
-- [ ] Make the reviewed source publicly readable.
-- [ ] Verify public support, privacy and security documentation.
-- [ ] Activate and verify private vulnerability reporting.
+- [x] Obtain explicit authorization for public source release.
+- [x] Verify the exact source revision and repository contents.
+- [x] Make the reviewed source publicly readable.
+- [x] Prepare public support, privacy and security documentation.
+- [x] Activate and verify private vulnerability reporting.
 
 ### M8.7.3 - npm publication
 
-- [ ] Prepare the final publishable package.
-- [ ] Verify package contents, manifest and bundle integrity.
-- [ ] Obtain explicit publication authorization.
-- [ ] Publish version 0.1.0 to the public npm registry.
-- [ ] Verify the published archive and its integrity.
+- [x] Prepare the final publishable package.
+- [x] Verify package contents, manifest and bundle integrity.
+- [x] Obtain explicit publication authorization.
+- [x] Publish version 0.1.0 to the public npm registry.
+- [x] Verify the published archive and its integrity.
 
 ### M8.7.4 - Published package validation
 
-- [ ] Install the exact published version in MetaMask Flask
+- [x] Install the exact published version in MetaMask Flask
   using Snap Install Tester.
-- [ ] Verify identity, icon, version and permissions.
-- [ ] Verify native forward and reverse lookup.
-- [ ] Verify public documentation links.
+- [x] Verify identity, icon, version and permissions.
+- [x] Verify native forward and reverse lookup.
+
+The six published-package screenshots were retained with the earlier
+evidence. All 20 files passed SHA-256 verification.
+
+[Published package](https://www.npmjs.com/package/helyx-names-snap/v/0.1.0) · [Validation evidence](docs/DEMONSTRATION.md)
 
 ### M8.7.5 - Submission preparation and review
 
-- [ ] Reconfirm the official submission requirements.
+- [ ] Reconfirm the official submission requirements and any applicable review costs.
+- [ ] Verify public documentation links and support resources, including npm presentation.
 - [ ] Finalize builder information and Snap descriptions.
 - [ ] Prepare three promotional images at 960 x 540 pixels,
   subject to the current submission form requirements.

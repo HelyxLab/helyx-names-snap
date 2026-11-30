@@ -2,7 +2,7 @@
 
 Version: 0.1.0.
 
-**Status: Pending allowlisting.**
+**Status: Published on npm and validated in MetaMask Flask; pending allowlisting.**
 
 The requested permissions, `endowment:name-lookup` and
 `endowment:network-access`, are protected under the documented
@@ -23,7 +23,7 @@ Standard extension installation requires allowlisting.
 - [x] Consolidated security review prepared.
 - [x] Independent review of residual finding dispositions completed.
 - [x] Official requirements and submission form reviewed on November 29, 2026.
-- [ ] Final publishable package verification.
+- [x] Final publishable package verification.
 - [ ] MetaMask reviewer acceptance of residual finding dispositions.
 
 See the [release security review](RELEASE_SECURITY_REVIEW.md).
@@ -42,27 +42,28 @@ Local preparation evidence does not establish MetaMask approval.
 - [x] Live mainnet forward and reverse smoke tests: 4 passed.
 - [x] Ten screenshots and two demonstration videos.
 - [x] Original video recordings preserved.
-- [x] SHA-256 verification of all fourteen evidence files.
+- [x] SHA-256 verification of all 20 evidence files (14 local demonstration files and six published-package screenshots).
 - [x] Demonstrations completed without transaction signing or submission.
 
 See the [functional demonstration](DEMONSTRATION.md).
 
 ## Publication prerequisites
 
-- [ ] Confirm npm package name eligibility, publisher ownership and authentication requirements.
-- [ ] Confirm applicable publication and review costs before authorization.
-- [ ] Obtain authorization to make the exact release source publicly readable.
-- [ ] Verify legal compliance with the documented prerequisites.
-- [ ] Prepare a separate publishable npm archive from the reviewed candidate.
-- [ ] Verify package name, version, repository metadata, manifest, bundle and referenced icon.
-- [ ] Verify `source.shasum` using the official Snap tooling.
-- [ ] Verify the released bundle requests only the two intended permissions.
-- [ ] Preserve the reviewed RPC restrictions, fail-closed behavior, lookup privacy and absence of persistent recipient storage.
-- [ ] Record source revision, build evidence, dependency review, upstream attribution and final archive integrity.
-- [ ] Keep the registry runtime digest separate from the Snap bundle integrity value.
-- [ ] Obtain explicit authorization for npm publication.
-- [ ] Publish the verified archive to the public npm registry.
-- [ ] Verify the published package contents and integrity.
+- [x] Confirm npm package name eligibility, publisher ownership and authentication requirements.
+- [x] Confirm npm publication costs (no additional charge incurred).
+- [ ] Reconfirm any applicable review costs before submission.
+- [x] Obtain authorization to make the exact release source publicly readable.
+- [ ] Confirm legal compliance with the documented submission prerequisites.
+- [x] Prepare a separate publishable npm archive from the reviewed candidate.
+- [x] Verify package name, version, repository metadata, manifest, bundle and referenced icon.
+- [x] Verify `source.shasum` using the official Snap tooling.
+- [x] Verify the released bundle requests only the two intended permissions.
+- [x] Preserve the reviewed RPC restrictions, fail-closed behavior, lookup privacy and absence of persistent recipient storage.
+- [x] Record source revision, build evidence, dependency review, upstream attribution and final archive integrity.
+- [x] Keep the registry runtime digest separate from the Snap bundle integrity value.
+- [x] Obtain explicit authorization for npm publication.
+- [x] Publish the verified archive to the public npm registry.
+- [x] Verify the published package contents and integrity.
 
 References:
 
@@ -72,9 +73,10 @@ References:
 
 ## Published package validation
 
-- [ ] Install the exact published package version using Snap Install Tester in MetaMask Flask.
-- [ ] Verify installation, display name, icon, version, settings description and permissions.
-- [ ] Verify native forward and reverse lookup behavior.
+- [x] Install the exact published package version using Snap Install Tester in MetaMask Flask.
+- [x] Verify installation, display name, icon, version, settings description and permissions.
+- [x] Verify native forward and reverse lookup behavior, including positive and negative cases.
+- [x] Archive six published-package screenshots and verify SHA-256 integrity.
 - [ ] Confirm public privacy, security and support documentation links resolve.
 
 ## Support and security reporting
@@ -82,7 +84,7 @@ References:
 - [x] Support FAQ prepared.
 - [x] Privacy and security documentation prepared.
 - [ ] Verify public GitHub Issues and FAQ availability.
-- [ ] Activate and verify private vulnerability reporting.
+- [x] Activate and verify private vulnerability reporting.
 - [ ] Provide a confidential escalation email directly to MetaMask.
 
 See [support](SUPPORT.md) and the [security policy](../SECURITY.md).
@@ -125,8 +127,10 @@ References:
 - [x] Reverse resolution demonstration video prepared.
 - [x] Supporting screenshots prepared.
 - [ ] Decide whether to provide a separate Snap website URL.
-- [ ] Decide whether to provide promotional images.
-- [ ] Decide whether to provide reviewer-accessible video URLs.
+- [x] Include promotional images in the planned submission.
+- [ ] Prepare and validate the three promotional images.
+- [x] Include both demonstration videos in the planned submission.
+- [ ] Prepare and verify reviewer-accessible video URLs.
 
 The reviewed submission form treats promotional images and
 demonstration videos as optional.
@@ -143,7 +147,8 @@ represented as formatted promotional assets.
 - [x] Circular-crop preview on light and dark backgrounds.
 - [x] Icon verified in Flask installation and settings views.
 - [x] Display name within the recommended 21 characters.
-- [ ] Confirm the final published package presentation.
+- [x] Confirm the published Snap presentation in MetaMask Flask.
+- [ ] Confirm npm README rendering and documentation links.
 - [ ] Preserve meaningful alternative text where the integration renders the icon.
 
 [Design guidelines](https://docs.metamask.com/snaps/learn/best-practices/design-guidelines/)
